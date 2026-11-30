@@ -2,6 +2,12 @@
 
 北京交通大学《C Programming》Lectures 12–13 的中英混合学习笔记，整理自课件 *Lecture11-Pointers(1).pptx*。
 
+## 🔗 在线访问
+
+**<https://sssvincent.github.io/C-Program-Learning-Pointers/>**
+
+由 GitHub Pages 托管，电脑 / 手机浏览器直接打开即可，无需下载。
+
 ## 内容
 
 23 章 + 速查附录，覆盖：
