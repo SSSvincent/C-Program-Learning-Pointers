@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C 指针详解 · Pointers in C</title>
+<style>
+:root{
+  --bg:#f6f7fa; --surface:#ffffff; --surface2:#f0f2f6;
+  --text:#1f2430; --text-dim:#5b6472; --border:#e2e6ee;
+  --accent:#2563eb; --accent-soft:#eaf1ff;
+  --code-bg:#0f172a; --code-text:#e2e8f0;
+  --kw:#93c5fd; --type:#7dd3fc; --str:#fca5a5; --num:#fbbf24;
+  --com:#64748b; --fn:#c4b5fd;
+  --ok-bg:#e8f7ee; --ok-bd:#bce6cc; --ok-tx:#18794a;
+  --no-bg:#fdeaea; --no-bd:#f3c2c2; --no-tx:#b3372f;
+  --quote-bg:#fffbeb; --quote-bd:#f5cd6b;
+  --shadow:0 4px 16px rgba(15,23,42,.08);
+}
+html.dark{
+  --bg:#0b0f17; --surface:#121826; --surface2:#1a2233;
+  --text:#e5e9f2; --text-dim:#9aa4b5; --border:#243044;
+  --accent:#5b9dff; --accent-soft:#16233d;
+  --ok-bg:#102b1d; --ok-bd:#1e5138; --ok-tx:#7fd8a6;
+  --no-bg:#2d1517; --no-bd:#5f2a2e; --no-tx:#f1a0a0;
+  --quote-bg:#221d0e; --quote-bd:#8a6d1f;
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  line-height:1.75; font-size:16px;
+}
+.layout{display:flex; max-width:1440px; margin:0 auto;}
+/* ---------- sidebar ---------- */
+nav{
+  width:290px; flex-shrink:0; position:sticky; top:57px;
+  height:calc(100vh - 57px); overflow-y:auto; padding:24px 18px 40px;
+  border-right:1px solid var(--border); background:var(--surface);
+}
+nav h2{font-size:15px; margin:6px 0 14px; color:var(--text-dim); font-weight:600; letter-spacing:.05em;}
+.toc-item{
+  display:flex; align-items:center; gap:1px; margin:2px 0; border-radius:8px;
+  border-left:3px solid transparent; transition:background .15s ease;
+}
+.toc-link{
+  display:block; padding:7px 4px 7px 2px; flex:1; min-width:0;
+  color:var(--text-dim); text-decoration:none; font-size:13.5px;
+}
+.toc-item:hover{background:var(--accent-soft);}
+.toc-item:hover .toc-link{color:var(--accent);}
+.toc-item.active-item{background:var(--accent-soft); border-left-color:var(--accent);}
+.toc-item.active-item .toc-link{color:var(--accent); font-weight:600;}
+.star{
+  flex:0 0 auto; width:26px; height:26px; display:flex; align-items:center;
+  justify-content:center; font-size:16px; line-height:1; cursor:pointer;
+  color:#9aa4b5; opacity:0; border-radius:6px; user-select:none;
+  margin-left:4px;
+  transition:opacity .15s ease, color .15s ease, transform .15s ease;
+}
+.toc-item:hover .star{opacity:1;}
+.star:hover{background:var(--surface2); color:#f5b301; transform:scale(1.15);}
+.toc-item.starred .star{opacity:1; color:#f5b301; text-shadow:0 0 9px rgba(245,179,1,.5);}
+@media (hover:none){ .star{opacity:1;} }
+.toc-link:hover{background:var(--accent-soft); color:var(--accent); border-left-color:var(--accent);}
+.toc-link.active{
+  background:transparent; color:var(--accent); font-weight:600;
+}
+.toc-link.active::after{content:"●"; float:right; font-size:9px; opacity:.7; margin-top:5px; margin-right:4px;}
+.brand{font-weight:700; font-size:17px; color:var(--text); margin-bottom:2px;}
+.brand-sub{font-size:12px; color:var(--text-dim); margin-bottom:18px;}
+/* ---------- topbar ---------- */
+header.topbar{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center;
+  justify-content:space-between; padding:12px 28px;
+  background:color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+}
+header.topbar h1{font-size:17px; margin:0;}
+#themeBtn{
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  border-radius:8px; padding:6px 14px; cursor:pointer; font-size:13px;
+}
+#themeBtn:hover{border-color:var(--accent); color:var(--accent);}
+/* ---------- content ---------- */
+main{flex:1; min-width:0; padding:28px 40px 90px; max-width:980px;}
+main h1{font-size:30px; margin:.2em 0 .4em; letter-spacing:.01em;}
+main h2{
+  font-size:22px; margin:2.2em 0 .8em; padding-bottom:.35em;
+  border-bottom:2px solid var(--border);
+}
+main h2::before{content:""; display:inline-block; width:10px; height:10px;
+  border-radius:3px; background:var(--accent); margin-right:12px;}
+main h3{font-size:17.5px; margin:1.6em 0 .6em; color:var(--accent);}
+main a{color:var(--accent);}
+main blockquote{
+  margin:1.2em 0; padding:12px 18px; border-left:4px solid var(--quote-bd);
+  background:var(--quote-bg); border-radius:0 10px 10px 0; color:var(--text);
+}
+main blockquote p{margin:.3em 0;}
+main ul,main ol{padding-left:1.6em;}
+main li{margin:.25em 0;}
+main hr{border:none; border-top:1px solid var(--border); margin:2.6em 0;}
+/* tables */
+table{
+  border-collapse:collapse; width:100%; margin:1.2em 0; font-size:14.5px;
+  background:var(--surface); border-radius:10px; overflow:hidden; box-shadow:var(--shadow);
+}
+th,td{border:1px solid var(--border); padding:9px 14px; text-align:left;}
+th{background:var(--surface2); font-weight:600;}
+tr:nth-child(even) td{background:var(--surface2); opacity:.55;}
+/* inline code */
+code{
+  font-family:Consolas,"JetBrains Mono",monospace; font-size:.92em;
+  background:var(--surface2); color:var(--accent); padding:.15em .45em;
+  border-radius:5px; border:1px solid var(--border);
+}
+/* code blocks */
+pre{
+  background:var(--code-bg); border-radius:12px; padding:18px 20px;
+  overflow-x:auto; box-shadow:var(--shadow); margin:1.2em 0;
+  border:1px solid #1e293b; position:relative;
+}
+pre .copy-btn{
+  position:absolute; top:10px; right:10px; z-index:5;
+  width:34px; height:30px; display:flex; align-items:center; justify-content:center;
+  border:1px solid #334155; border-radius:7px; cursor:pointer;
+  background:#1e293b; color:#94a3b8; font-size:14px; line-height:1;
+  opacity:0; transition:opacity .15s ease, background .15s ease, color .15s ease;
+}
+pre:hover .copy-btn{opacity:1;}
+pre .copy-btn:hover{background:#334155; color:#e2e8f0;}
+pre .copy-btn.copied{background:#14532d; border-color:#166534; color:#86efac; opacity:1;}
+@media (hover:none){ pre .copy-btn{opacity:1;} }
+pre code{background:none; border:none; color:var(--code-text); padding:0;
+  font-size:14px; line-height:1.65; display:block;}
+pre .cm{color:var(--com); font-style:italic;}
+pre .kw{color:var(--kw); font-weight:600;}
+pre .tp{color:var(--type);}
+pre .st{color:var(--str);}
+pre .nm{color:var(--num);}
+pre .fn{color:var(--fn);}
+pre .out{color:#86efac;}
+/* output blocks inside pre start with OUTPUT comment — highlight strings greenish handled above */
+strong{color:var(--text);}
+/* footer */
+footer{padding:26px 40px; color:var(--text-dim); font-size:12.5px; border-top:1px solid var(--border); text-align:center;}
+@media (max-width:1000px){
+  nav{display:none;}
+  main{padding:20px 18px 70px;}
+}
+.toplink{float:right; font-size:12px; color:var(--text-dim); text-decoration:none;}
+.toplink:hover{color:var(--accent);}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>C 指针详解 · Pointers in C</h1>
+  <button id="themeBtn" onclick="toggleTheme()">🌗 切换主题</button>
+</header>
+<div class="layout">
+<nav id="toc">
+  <div class="brand">📘 Pointer Notes</div>
+  <div class="brand-sub">BJTU · Lectures 12–13 · ANSI C Ch 12</div>
+  <h2>目录 CONTENTS</h2>
+  <div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#1-为什么需要指针-why-pointers-3">1. 为什么需要指针 Why Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#2-内存的组织方式-memory-organization-4">2. 内存的组织方式 Memory Organization</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#3-一个变量的两个名字-a-variable-has-two-names-5">3. 一个变量的两个名字 A Variable Has Two Names</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#4-什么是指针变量-what-is-a-pointer-variable-6">4. 什么是指针变量 What Is a Pointer Variable</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#5-取地址运算符-ampaddress-operator-7">5. 取地址运算符 &amp;（Address Operator）</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#6-指针变量的声明-declaring-pointer-variables-9">6. 指针变量的声明 Declaring Pointer Variables</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#7-指针的初始化与-null-10">7. 指针的初始化与 NULL</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#8-间接引用运算符-indirection-operator-12">8. 间接引用运算符 *（Indirection Operator）</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#9-指针链-chain-of-pointersint-14">9. 指针链 Chain of Pointers（int **）</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#10-指针表达式求值-pointer-expressions-16">10. 指针表达式求值 Pointer Expressions</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#11-指针的增减与缩放因子-scale-factors-17">11. 指针的增减与缩放因子 Scale Factors</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#12-指针与数组-pointers-and-arrays-18">12. 指针与数组 Pointers and Arrays</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#13-指针运算规则-rules-for-pointer-operations-20">13. 指针运算规则 Rules for Pointer Operations</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#14-指针与二维数组-two-dimensional-arrays-22">14. 指针与二维数组 Two-Dimensional Arrays</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#15-指针与字符串-pointers-and-strings-23">15. 指针与字符串 Pointers and Strings</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#16-指针数组-array-of-pointers-24">16. 指针数组 Array of Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#17-输出参数函数返回多个值-output-parameters-25">17. 输出参数：函数返回多个值 Output Parameters</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#18-返回指针的函数-functions-returning-pointers-26">18. 返回指针的函数 Functions Returning Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#19-函数指针-pointers-to-functions-27">19. 函数指针 Pointers to Functions</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#20-void-指针与类型兼容性-void-pointers-28">20. void 指针与类型兼容性 void Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#21-指针与结构体-pointers-and-structures-29">21. 指针与结构体 Pointers and Structures</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#22-常见错误与避坑-troubles-with-pointers-30">22. 常见错误与避坑 Troubles with Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#23-总结-recap-31">23. 总结 Recap</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#附录一页速查-quick-reference-32">附录：一页速查 Quick Reference</a></div>
+</nav>
+<main>
+<h1 id="c-指针详解-pointers-in-c-1">C 指针详解 · Pointers in C</h1>
+<blockquote>
+<p>基于 BJTU《C Programming》Lectures 12–13（Textbook: E Balagurusamy, <em>Programming in ANSI C</em> Ch 12）<br />
+涵盖：addresses · declarations · indirection · scale factors · arrays · strings · output parameters · function pointers · structures</p>
+</blockquote>
+<hr />
+<h2 id="目录-2">目录</h2>
+<ol>
+<li><a href="#1-为什么需要指针-why-pointers">为什么需要指针 Why Pointers</a></li>
+<li><a href="#2-内存的组织方式-memory-organization">内存的组织方式 Memory Organization</a></li>
+<li><a href="#3-一个变量的两个名字-a-variable-has-two-names">一个变量的两个名字 A Variable Has Two Names</a></li>
+<li><a href="#4-什么是指针变量-what-is-a-pointer-variable">什么是指针变量 What Is a Pointer Variable</a></li>
+<li><a href="#5-取地址运算符--address-operator">取地址运算符 &amp;（Address Operator）</a></li>
+<li><a href="#6-指针变量的声明-declaring-pointer-variables">指针变量的声明 Declaring Pointer Variables</a></li>
+<li><a href="#7-指针的初始化与-null">指针的初始化与 NULL</a></li>
+<li><a href="#8-间接引用运算符--indirection-operator">间接引用运算符 *（Indirection Operator）</a></li>
+<li><a href="#9-指针链-chain-of-pointers-int">指针链 Chain of Pointers</a></li>
+<li><a href="#10-指针表达式求值-pointer-expressions">指针表达式求值 Pointer Expressions</a></li>
+<li><a href="#11-指针的增减与缩放因子-scale-factors">指针的增减与缩放因子 Scale Factors</a></li>
+<li><a href="#12-指针与数组-pointers-and-arrays">指针与数组 Pointers and Arrays</a></li>
+<li><a href="#13-指针运算规则-rules-for-pointer-operations">指针运算规则 Rules for Pointer Operations</a></li>
+<li><a href="#14-指针与二维数组-two-dimensional-arrays">指针与二维数组 Two-Dimensional Arrays</a></li>
+<li><a href="#15-指针与字符串-pointers-and-strings">指针与字符串 Pointers and Strings</a></li>
+<li><a href="#16-指针数组-array-of-pointers">指针数组 Array of Pointers</a></li>
+<li><a href="#17-输出参数函数返回多个值-output-parameters">输出参数：函数返回多个值 Output Parameters</a></li>
+<li><a href="#18-返回指针的函数-functions-returning-pointers">返回指针的函数 Functions Returning Pointers</a></li>
+<li><a href="#19-函数指针-pointers-to-functions">函数指针 Pointers to Functions</a></li>
+<li><a href="#20-void-指针与类型兼容性-void-pointers">void 指针与类型兼容性 void Pointers</a></li>
+<li><a href="#21-指针与结构体-pointers-and-structures">指针与结构体 Pointers and Structures</a></li>
+<li><a href="#22-常见错误与避坑-troubles-with-pointers">常见错误与避坑 Troubles with Pointers</a></li>
+<li><a href="#23-总结-recap">总结 Recap</a></li>
+</ol>
+<hr />
+<h2 id="1-为什么需要指针-why-pointers-3">1. 为什么需要指针 Why Pointers</h2>
+<p><strong>指针（pointer）是一种派生数据类型（derived data type）</strong>：它建立在基本类型之上，但它的值是一个<strong>内存地址（memory address）</strong>。</p>
+<p>掌握指针后，C 语言可以做到五件其他方式难以完成的事：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Return many values</strong>（返回多个值）</td>
+<td>一个函数可以通过参数把多个结果带回来</td>
+</tr>
+<tr>
+<td><strong>Refer to functions</strong>（引用函数）</td>
+<td>函数本身可以作为参数传给其他函数</td>
+</tr>
+<tr>
+<td><strong>Save memory</strong>（节省内存）</td>
+<td>字符串指针数组只存储字符串实际需要的空间</td>
+</tr>
+<tr>
+<td><strong>Dynamic memory</strong>（动态内存）</td>
+<td>让 C 在程序运行时管理内存（后续章节）</td>
+</tr>
+<tr>
+<td><strong>Dynamic data structures</strong>（动态数据结构）</td>
+<td>链表、队列、栈、树都靠指针来构建和遍历</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>指针初看令人困惑（confusing at first），但一旦掌握，它就是 C 语言真正的力量（the real power of C）。两次课的目标：<strong>从一个地址出发，走到用指针遍历结构体数组（pointer-walked array of structures）</strong>。</p>
+</blockquote>
+<hr />
+<h2 id="2-内存的组织方式-memory-organization-4">2. 内存的组织方式 Memory Organization</h2>
+<p>计算机内存是<strong>存储单元（storage cells）的顺序集合</strong>，每个单元通常称为一个<strong>字节（byte）</strong>。</p>
+<ul>
+<li>每个单元都有一个编号，叫做<strong>地址（address）</strong>；</li>
+<li>地址从 <strong>0</strong> 开始连续编号，最大地址取决于内存大小（例如 64K 内存的最后一个地址是 65,535）；</li>
+<li><strong>地址就是数字（Addresses are just numbers）</strong> —— 而数字可以像其他值一样被存储在变量里。<strong>这一个想法就是整章的核心。</strong></li>
+</ul>
+<pre><code>Address    Cell
+   0       one byte
+   1       one byte
+   2       one byte
+  ...      ...
+65,535     last byte of a 64 K memory
+</code></pre>
+<hr />
+<h2 id="3-一个变量的两个名字-a-variable-has-two-names-5">3. 一个变量的两个名字 A Variable Has Two Names</h2>
+<pre><code class="language-c">int quantity = 179;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Name（名字）</th>
+<th>Value（值）</th>
+<th>Address（地址）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>quantity</code></td>
+<td><code>179</code></td>
+<td><code>5000</code>（由系统选定，say）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>执行期间，系统总是把名字 <code>quantity</code> 与地址 <code>5000</code> 关联起来 —— 就像一栋房子<strong>既有门牌号（house number），又有房名（house name）</strong>。</li>
+<li>变量的地址 = 它所占用的<strong>第一个字节</strong>的地址。</li>
+<li><strong>两条路可以到达同一个值（Two ways in）</strong>：通过名字 <code>quantity</code>，或通过地址 <code>5000</code>。Both doors lead to the same room.</li>
+</ul>
+<hr />
+<h2 id="4-什么是指针变量-what-is-a-pointer-variable-6">4. 什么是指针变量 What Is a Pointer Variable</h2>
+<p>先区分三个概念：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pointer constant</strong>（指针常量）</td>
+<td>内存中的一个地址，像门牌号一样固定，我们只能使用它</td>
+</tr>
+<tr>
+<td><strong>Pointer value</strong>（指针值）</td>
+<td>程序运行时取得的某个变量的地址</td>
+</tr>
+<tr>
+<td><strong>Pointer variable</strong>（指针变量）</td>
+<td>存储指针值的变量 —— 即<strong>存放另一个变量地址的变量</strong></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-c">int quantity = 179;
+p = &amp;quantity;      /* p 里存的是 quantity 的地址 */
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Holds</th>
+<th>Its own address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>quantity</code></td>
+<td><code>179</code></td>
+<td><code>5000</code></td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td><code>5000</code></td>
+<td><code>5048</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>p</code> contains the address of <code>quantity</code> → 我们说 <strong>"p points to quantity"（p 指向 quantity）</strong>。这就是 "pointer" 这个名字的由来。</li>
+<li>我们<strong>从不关心具体的地址数字</strong>——每次运行都不同。重要的是<strong>关系（relationship）</strong>，不是数字。</li>
+</ul>
+<hr />
+<h2 id="5-取地址运算符-ampaddress-operator-7">5. 取地址运算符 &amp;（Address Operator）</h2>
+<blockquote>
+<p><strong>⭐ 先记住一个概念：<code>&amp;</code> 和 <code>*</code> 是一对孪生运算符（twin operators）。</strong></p>
+<p>它们方向相反、成对出现、互为逆操作（inverse operations）：</p>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>作用对象</th>
+<th>结果</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>&amp;</code>（取址）</strong></td>
+<td><strong>变量</strong></td>
+<td><strong>地址</strong></td>
+<td>变量 → 地址</td>
+</tr>
+<tr>
+<td><strong><code>*</code>（解引用）</strong></td>
+<td><strong>地址</strong></td>
+<td><strong>该地址处的变量（值）</strong></td>
+<td>地址 → 值</td>
+</tr>
+</tbody>
+</table>
+<p><code>*&amp;quantity ≡ quantity</code>——一去一回，恰好抵消。学完本节的 <code>&amp;</code>，请立刻对照下一节的 <code>*</code>，成对理解。</p>
+</blockquote>
+<p><code>&amp;</code> 写在变量前面，返回该变量的<strong>地址</strong>。你其实一直在用——<code>scanf("%d", &amp;x)</code> 里的就是它。</p>
+<p><strong>合法与非法（Legal &amp; Illegal）：</strong></p>
+<pre><code class="language-c">p = &amp;quantity;    /* legal   : 简单变量 simple variable        */
+p = &amp;125;         /* illegal : 不能指向常量 constant           */
+p = &amp;x;           /* illegal : 不能指向数组名 array name       */
+p = &amp;(x + y);     /* illegal : 不能指向表达式 expression       */
+p = &amp;x[0];        /* legal   : 数组元素0的地址，元素可以！     */
+</code></pre>
+<p>规则：<code>&amp;</code> <strong>只能作用于简单变量或数组元素</strong>，绝不能作用于常量、数组名或表达式。对数组 <code>x</code> 而言，<code>&amp;x[0]</code> 和 <code>&amp;x[i+3]</code> 都完全合法。</p>
+<blockquote>
+<h3 id="重点为什么-ampx-非法-8">⭐ 重点：为什么 <code>&amp;x</code> 非法？</h3>
+<p><strong>数组名 <code>x</code> 本身存储的就是内存地址（the array name itself stores a memory address）。</strong></p>
+<p>声明数组时，编译器把 <code>x</code> 定义为指向首元素的<strong>常量指针（constant pointer）</strong>——<code>x</code> 已经等于 <code>&amp;x[0]</code>，它身上挂的就是地址，而不是普通数据。</p>
+<ul>
+<li>对一个<strong>已经是地址</strong>的东西再取地址 <code>&amp;x</code>，没有意义 → 非法；</li>
+<li>想把数组地址存进指针，直接赋值即可：<code>p = x;</code> 或 <code>p = &amp;x[0];</code>（二者完全等价）；</li>
+<li>记住对比：<strong>普通变量</strong>存的是数据，取地址要用 <code>&amp;quantity</code>；<strong>数组名</strong>天生就是地址，取地址免谈。</li>
+</ul>
+</blockquote>
+<p><strong>打印地址 Printing Addresses：</strong></p>
+<p>地址是无符号整数（unsigned integers），可以打印出来观察（用 <code>%llu</code> 强转输出）：</p>
+<pre><code class="language-c">char c = 'A';  int q = 179;  float p = 25.75f;  double m = 3.5;
+printf(&quot;c %c   %llu\n&quot;, c, (unsigned long long)&amp;c);
+</code></pre>
+<p>典型输出（one run on our machine）：</p>
+<pre><code>c A     330548902239
+q 179   330548902232
+p 25.75 330548902228
+m 3.5   330548902216
+</code></pre>
+<blockquote>
+<p>⚠️ 这些数字是<strong>机器相关（machine dependent）</strong>&#x7684;——在你的机器上、甚至每次运行都会不同。</p>
+</blockquote>
+<hr />
+<h2 id="6-指针变量的声明-declaring-pointer-variables-9">6. 指针变量的声明 Declaring Pointer Variables</h2>
+<pre><code class="language-c">int *p1;
+</code></pre>
+<p>一般形式：<strong><code>data_type *pt_name</code></strong> —— 星号表示"这个变量存的是一个地址"。</p>
+<p>一条声明告诉编译器<strong>三件事（three things at once）</strong>：</p>
+<ol>
+<li>星号 <code>*</code> 标记这是一个指针（pointer）；</li>
+<li>指针自己也需要一个内存位置（its own memory location）；</li>
+<li>它将指向<strong>该类型</strong>的数据（data of the given type）。</li>
+</ol>
+<blockquote>
+<p><strong>类型属于被指向的目标（the type belongs to the target）</strong>：<code>int *p</code> 中的 <code>int</code> 描述的是被指向的数据，而不是指针本身。同理 <code>float *x</code> 指向 float。</p>
+</blockquote>
+<p><strong>书写风格 Styles：</strong> <code>int* p</code>、<code>int * p</code>、<code>int *p</code> 声明的是同一个东西。教材采用 <code>int *p</code>，它在列表中更清晰：<code>int *p, x, *q</code> —— 一眼看得出 <code>p</code>、<code>q</code> 是指针而 <code>x</code> 不是。</p>
+<hr />
+<h2 id="7-指针的初始化与-null-10">7. 指针的初始化与 NULL</h2>
+<p>把变量的地址赋给指针就是<strong>初始化（initialization）</strong>。声明和初始化可以合并，唯一规则是：<strong>目标变量必须先声明</strong>。</p>
+<pre><code class="language-c">int *p = &amp;quantity;    /* declaration + initialization in one  */
+int x, *p = &amp;x;        /* three in one : x comes first         */
+int *p = &amp;x, x;        /* not valid : x 用在了它存在之前        */
+</code></pre>
+<p><strong>类型必须匹配（Types must match）：</strong> 指针只能指向自己类型的数据。把 float 变量的地址赋给 int 指针是错误——而且<strong>编译器不会帮你查出来</strong>（the compiler will not catch it）。</p>
+<blockquote>
+<h3 id="重点必须匹配类型是编译器的读法说明书-11">⭐ 重点："必须匹配"——类型是编译器的读法说明书</h3>
+<p>声明 <code>int *p</code> 时，<code>int</code> 描述的是<strong>被指向的数据</strong>。这句话的真正含义是：<strong>指针类型决定了编译器怎么解释那块内存</strong>，具体体现在三件事上：</p>
+<ol>
+<li><strong>解引用时的读法（how to read the bytes）</strong>：<code>*p</code> 读/写几个字节、按什么布局解释——<code>int *</code> 读 4 字节并按整数解释，<code>float *</code> 同样读 4 字节，但按 <strong>IEEE-754</strong> 解释成浮点。同一块内存，两种指针读出完全不同的值；</li>
+<li><strong>指针算术的步长（scale factor）</strong>：<code>px + 1</code> 跳过 <code>sizeof(int)</code> 个字节，而不是 1 个字节；</li>
+<li><strong><code>*p</code> 表达式自身的类型</strong>：它决定了后续赋值、运算结果的类型。</li>
+</ol>
+<p>所以一旦<strong>指针类型</strong>和<strong>实际所指对象的类型</strong>对不上，编译器仍按声明的类型去解释那块内存——拿到的是<strong>错误的数据</strong>。这就是 <strong>TYPES MUST MATCH</strong> 警告的根因：把 float 变量的地址赋给 int 指针是错的，而且编译器常常<strong>不会报错</strong>（最多给个 warning），程序照跑、结果悄悄错。教材末尾反复叮嘱的 <strong>"keep the types matched"</strong>，说的就是这件事。</p>
+</blockquote>
+<p><strong>只能用 NULL 初始化（NULL, and nothing else）：</strong></p>
+<pre><code class="language-c">int *p = NULL;     /* or  int *p = 0;   一个诚实为空的起点 */
+/* int *p = 5360;   not allowed : 绝对地址毫无意义      */
+</code></pre>
+<p><strong>指针是灵活的（Pointers are flexible）：</strong></p>
+<ul>
+<li>同一个指针可以在不同语句指向不同变量；</li>
+<li>多个指针可以<strong>同时</strong>指向同一个变量。</li>
+</ul>
+<blockquote>
+<p>未经初始化的指针持有未知值，会被当作地址去读。<strong>先初始化再使用——永远如此（Initialize before you use — always）。</strong></p>
+</blockquote>
+<hr />
+<h2 id="8-间接引用运算符-indirection-operator-12">8. 间接引用运算符 *（Indirection Operator）</h2>
+<blockquote>
+<p><strong>⭐ <code>*</code> 写在指针前面，返回该地址处存储的值。</strong> 读作 <strong>"value at address"（地址处的值）</strong>，教材也称 <strong>dereferencing operator（解引用运算符）</strong>。</p>
+</blockquote>
+<p><strong>三种等价写法（Three equivalences）：</strong></p>
+<pre><code class="language-c">n = quantity;        /* 直接方式 the direct way                   */
+p = &amp;quantity;
+n = *p;              /* 通过指针取同一个值                        */
+n = *&amp;quantity;      /* 两个运算符一口气：先取地址再解引用          */
+</code></pre>
+<p>三种写法、一个含义——每种写法都剥掉一层间接（peels one layer of indirection）。</p>
+<p><strong>逐句拆解（What actually happens）：</strong></p>
+<ul>
+<li>执行 <code>p = &amp;quantity;</code> 　→　把 <code>quantity</code> 的地址（2000）<strong>抄进 <code>p</code> 的格子</strong>。从此 <code>p</code> 的格子里装的就是 2000 这个地址；</li>
+<li>执行 <code>n = *p;</code> 　　　　→　顺着 <code>p</code> 里的 2000 <strong>去读那个格子</strong>，把读到的值（25）<strong>抄进 <code>n</code> 的格子</strong>。</li>
+</ul>
+<p>一句话：<code>&amp;</code> 是"抄地址"，<code>*</code> 是"顺着地址去抄值"——两步都是<strong>格子之间的抄写</strong>，只是抄的东西不同（地址 vs 值）。</p>
+<blockquote>
+<h3 id="规范表述两个运算符的定义-13">⭐ 规范表述：两个运算符的定义</h3>
+<ul>
+<li><strong><code>&amp;</code>（取址运算符，address-of operator）：作用于变量，读取其内存地址。</strong><br />
+  操作对象是<strong>变量</strong>，运算结果是<strong>地址</strong>。</li>
+<li><strong><code>*</code>（间接引用运算符，indirection / dereferencing operator）：作用于地址，取出该内存地址中存储的变量（的值）。</strong><br />
+  操作对象是<strong>地址</strong>，运算结果是<strong>该地址处存放的数据</strong>。</li>
+</ul>
+<p>二者互为逆操作（inverse operations）：<code>*&amp;quantity</code> 中，<code>&amp;</code> 先由变量得到地址，<code>*</code> 再由地址回到变量——一去一回，恰好抵消，所以 <code>*&amp;quantity ≡ quantity</code>。<strong>核心口诀：<code>&amp;</code> 变量 → 地址；<code>*</code> 地址 → 值。</strong></p>
+</blockquote>
+<p><strong>通过指针读和写（Reading and Writing Through a Pointer）：</strong></p>
+<pre><code class="language-c">int x = 10, y;
+int *ptr;
+ptr = &amp;x;
+y = *ptr;          /* 读：y = 10  */
+printf(&quot;*ptr = %d\n&quot;, *ptr);   /* 10 */
+*ptr = 25;         /* 写：把 25 存进 ptr 所指的地址，即 x 本身！ */
+printf(&quot;x is now %d\n&quot;, x);    /* 25 */
+printf(&quot;y is still %d\n&quot;, y); /* 10 */
+</code></pre>
+<p>输出：</p>
+<pre><code>x = 10
+y = 10
+*ptr = 10
+x is now 25
+y is still 10
+</code></pre>
+<blockquote>
+<p><strong>一次赋值，两种效果（One assignment, two effects）</strong>：<code>y = *ptr</code> 是把 x 的值<strong>拷贝</strong>给 y；而 <code>*ptr = 25</code> 是把 25 <strong>存进 x 所在的位置</strong>——所以 x 变成了 25，y 仍是旧拷贝。<strong>读靠 <code>*ptr</code>，写也靠 <code>*ptr</code>，区别只在等号哪一边。</strong></p>
+</blockquote>
+<hr />
+<h2 id="9-指针链-chain-of-pointersint-14">9. 指针链 Chain of Pointers（int **）</h2>
+<p><strong>多重间接（multiple indirection）</strong>：指针的指针。</p>
+<pre><code class="language-c">int x = 100;
+int *p1;
+int **p2;
+p1 = &amp;x;       /* p1 指向 x          */
+p2 = &amp;p1;      /* p2 指向 p1          */
+printf(&quot;*p1  = %d\n&quot;, *p1);    /* 100 */
+printf(&quot;**p2 = %d\n&quot;, **p2);   /* 100 */
+</code></pre>
+<ul>
+<li><code>p2</code> holds the address of <code>p1</code>, which holds the address of <code>x</code>；</li>
+<li><code>**p2</code> 应用两次星号，沿着链条走两级（walks two links down the chain）到达值；</li>
+<li>每多一级链条，声明就多一颗星：<code>int **p2</code> —— p2 不是"指向整数的指针"，而是"<strong>指向整数指针的指针</strong>"。</li>
+</ul>
+<p><strong>完整例子：把链条每一层的地址都打印出来</strong></p>
+<pre><code class="language-c">int main(void)
+{
+    int x = 100;
+    int *p1;
+    int **p2;
+
+    /* p1 是指向 x 的指针，p2 是指向&quot;指针 p1&quot;的指针 */
+    p1 = &amp;x;
+    p2 = &amp;p1;
+
+    /* 逐层拆解：
+       p2  存储的是 p1 的地址          → &amp;p1
+       *p2 存储的是 x 的地址（= p1 的值）→ &amp;x
+       **p2 才是 x 的值                 → 100        */
+    printf(&quot;*p1  = %d\n&quot;,  *p1);
+    printf(&quot; p1  = %llu\n&quot;, (unsigned long long)p1);
+    printf(&quot;*p2  = %llu\n&quot;, (unsigned long long)*p2);   /* 与 p1 的输出完全相同 */
+    printf(&quot; p2  = %llu\n&quot;, (unsigned long long)p2);
+    return 0;
+}
+</code></pre>
+<p>某次运行的输出（地址数字是示意，每次运行都可能不同）：</p>
+<pre><code>*p1  = 100
+ p1  = 8000
+*p2  = 8000
+ p2  = 8010
+</code></pre>
+<p><strong>内存图（三格连成一条链）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>格子里存的东西</th>
+<th>它的类型</th>
+<th>按假设地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td><code>100</code></td>
+<td><code>int</code></td>
+<td>存在 8000</td>
+</tr>
+<tr>
+<td><code>p1</code></td>
+<td><code>8000</code>（即 <code>&amp;x</code>）</td>
+<td><code>int *</code></td>
+<td>存在 8010</td>
+</tr>
+<tr>
+<td><code>p2</code></td>
+<td><code>8010</code>（即 <code>&amp;p1</code>）</td>
+<td><code>int **</code></td>
+<td>存在 8020</td>
+</tr>
+</tbody>
+</table>
+<p><strong>四种写法对照——这是本节最容易绕晕的地方：</strong></p>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>读到的是什么</th>
+<th>值（按上表）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2</code></td>
+<td><code>p1</code> 的地址</td>
+<td>8010</td>
+<td>一层都没剥</td>
+</tr>
+<tr>
+<td><code>*p2</code></td>
+<td><code>p1</code> 的值，也就是 <code>x</code> 的<strong>地址</strong></td>
+<td>8000</td>
+<td>剥一层 = 得到 <code>p1</code> 本身</td>
+</tr>
+<tr>
+<td><code>**p2</code></td>
+<td><code>x</code> 的<strong>值</strong></td>
+<td>100</td>
+<td>剥两层 = 到达 <code>x</code></td>
+</tr>
+<tr>
+<td><code>p1</code></td>
+<td><code>x</code> 的地址</td>
+<td>8000</td>
+<td><strong>与 <code>*p2</code> 完全相等</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<h3 id="重点p2-不是-100而是-p1-的值-15">⭐ 重点：<code>*p2</code> 不是 100，而是 <code>p1</code> 的值</h3>
+<p>初学者最容易记错的一点：<strong><code>*p2</code> 等于 <code>p1</code>，它存的是 <code>x</code> 的地址（8000），不是 <code>x</code> 的值（100）</strong>。所以输出里 <code>*p2</code> 与 <code>p1</code> 一模一样——这也正是代码里那行注释"和 <code>printf(" p1 = ...")</code> 是一样的"的含义。</p>
+<p>只有 <code>**p2</code> 才真正到达 <code>x</code> 的值 100。<strong>每多一颗星，就多剥一层地址（peel one more layer）</strong>：</p>
+</blockquote>
+<p><strong>链条逐层对照：</strong></p>
+<ul>
+<li><code>p2</code> 　→ 值 <strong>8010</strong>，即 <code>p1</code> 的地址（链条第 1 层，指针本身）</li>
+<li><code>*p2</code> 　→ 值 <strong>8000</strong>，即 <code>x</code> 的地址（第 2 层，等于 <code>p1</code>）</li>
+<li><code>**p2</code> → 值 <strong>100</strong>，即 <code>x</code> 的值（第 3 层，链条终点）</li>
+</ul>
+<pre><code>p2(8010) ──▶ p1(8000) ──▶ x(100)
+</code></pre>
+<ul>
+<li>站在 <code>p2</code> 看：链条起点是 <code>p2</code> 自己（8010）</li>
+<li>站在 <code>*p2</code> 看：已经走到 <code>p1</code>（8000）</li>
+<li>站在 <code>**p2</code> 看：走到终点 <code>x</code>（100）</li>
+</ul>
+<hr />
+<h2 id="10-指针表达式求值-pointer-expressions-16">10. 指针表达式求值 Pointer Expressions</h2>
+<pre><code class="language-c">int x = 12, y = 4;
+int *p1 = &amp;x, *p2 = &amp;y;
+z = 4 * - *p2 / *p1 + 10;
+</code></pre>
+<p>输出 <code>z = 9</code>。</p>
+<p>求值顺序：<code>4 * - *p2 / *p1 + 10</code> 按 <code>(((4 * (-(*p2))) / (*p1)) + 10)</code> 解析：<code>*p1 = 12</code>、<code>*p2 = 4</code>，即 4×(−4)/12 + 10 = <strong>9</strong>（整数除法）。</p>
+<blockquote>
+<p><strong>著名的陷阱（A famous trap）</strong>：<code>/</code> 和 <code>*</code> 之间<strong>必须有空格</strong>——否则会被读作注释 <code>/*</code> 的开头，整个语句直接编译失败。</p>
+</blockquote>
+<p><strong>指针之间的表达式：</strong></p>
+<pre><code class="language-c">int x[5] = {10, 20, 30, 40, 50};
+int *p1 = &amp;x[1];
+int *p2 = &amp;x[4];
+printf(&quot;*(p1 + 2) = %d\n&quot;, *(p1 + 2));  /* 40          */
+printf(&quot;p2 - p1   = %d\n&quot;, (int)(p2 - p1)); /* 3：元素个数 */
+printf(&quot;p1 &lt; p2   = %d\n&quot;, p1 &lt; p2);    /* 1           */
+</code></pre>
+<ul>
+<li><strong>允许</strong>：<code>p1 + 4</code>、<code>p2 - 2</code>、<code>p1 - p2</code>（同一数组内，差值为<strong>元素个数</strong>，不是字节数）；</li>
+<li><strong>比较要有共同的家（Comparisons need a common home）</strong>：<code>p1 &gt; p2</code> 这类关系比较只有在<strong>两个指针指向同一个数组</strong>时才有意义；</li>
+<li><strong>永不合法（What never works）</strong>：指针不能乘除，两个指针不能相加——<strong>地址是位置（location），不是数量（quantity）</strong>。</li>
+</ul>
+<hr />
+<h2 id="11-指针的增减与缩放因子-scale-factors-17">11. 指针的增减与缩放因子 Scale Factors</h2>
+<p><strong>先看 <code>int</code> 指针：</strong></p>
+<pre><code class="language-c">int x = 10;
+int *px = &amp;x;
+printf(&quot;px     = %llu\n&quot;, (unsigned long long)px);
+px = px + 1;
+printf(&quot;px + 1 = %llu\n&quot;, (unsigned long long)px);
+</code></pre>
+<p>某台机器上的输出：</p>
+<pre><code>sizeof(char)   = 1
+sizeof(int)    = 4
+sizeof(float)  = 4
+sizeof(double) = 8
+px     = 805140692036
+px + 1 = 805140692040
+</code></pre>
+<blockquote>
+<p><strong>为什么 px + 1 跳了 4？</strong> 因为 <code>px + 1</code> 移动的是<strong>一个 int 的长度（4 字节）</strong>，不是一个字节。指针加 1 使它指向<strong>该类型的下一个值</strong>，这个长度就是<strong>缩放因子（scale factor）</strong>。</p>
+<p>各类型大小因机器而异——用 <code>sizeof</code> 问机器，不要背。</p>
+</blockquote>
+<p><strong>再看 <code>char</code> 指针——把同一段代码的类型换成 <code>char</code>：</strong></p>
+<pre><code class="language-c">char x = 10;
+char *px = &amp;x;
+printf(&quot;px     = %llu\n&quot;, (unsigned long long)px);
+px = px + 1;
+printf(&quot;px + 1 = %llu\n&quot;, (unsigned long long)px);
+</code></pre>
+<p>同样的机器，输出：</p>
+<pre><code>px     = 805140692036
+px + 1 = 805140692037
+</code></pre>
+<blockquote>
+<p><strong>这次只跳了 1！</strong> 因为 <code>sizeof(char) = 1</code>——<code>px + 1</code> 移动的仍是"<strong>一个 char 的长度</strong>"，而 char 恰好占 1 个字节。<strong>同样是 <code>px + 1</code>，步长由指针的声明类型决定</strong>：<code>int *</code> 走 4 字节，<code>char *</code> 走 1 字节。</p>
+</blockquote>
+<p><strong>两次对照（see the scale factor at work）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>语句</th>
+<th>指针类型</th>
+<th><code>sizeof</code></th>
+<th>地址增量</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int *px; px + 1</code></td>
+<td><code>int *</code></td>
+<td>4</td>
+<td><strong>+4</strong></td>
+<td>移动一个 int 的宽度</td>
+</tr>
+<tr>
+<td><code>char *px; px + 1</code></td>
+<td><code>char *</code></td>
+<td>1</td>
+<td><strong>+1</strong></td>
+<td>移动一个 char 的宽度</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>关键结论</strong>：<code>+ 1</code> 在源码里长得一模一样，但<strong>实际跳过的字节数由声明类型（scale factor）决定</strong>。这也正是前面"类型是编译器的读法说明书"——类型不只决定怎么读值，还决定走一步有多远。</p>
+</blockquote>
+<hr />
+<h2 id="12-指针与数组-pointers-and-arrays-18">12. 指针与数组 Pointers and Arrays</h2>
+<p><strong>数组名就是地址（The name is an address）：</strong></p>
+<p>声明数组时，编译器分配一个<strong>基址（base address）</strong>&#x548C;一段连续存储。<strong>数组名被定义为指向首元素的常量指针（constant pointer）</strong>：<code>x</code> 就是 <code>&amp;x[0]</code>。</p>
+<pre><code class="language-c">int x[5] = {1, 2, 3, 4, 5};
+int *p = x;        /* 不需要 &amp;！数组名本身就是地址 */
+</code></pre>
+<p><strong>用 p + i 遍历（Walk with p + i）：</strong> 缩放因子自动做乘法，每个 <code>p + i</code> 恰好落在 <code>x[i]</code> 上。</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Address (say)</th>
+<th>Reaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p</code></td>
+<td>1000</td>
+<td><code>x[0]</code></td>
+</tr>
+<tr>
+<td><code>p + 1</code></td>
+<td>1004</td>
+<td><code>x[1]</code></td>
+</tr>
+<tr>
+<td><code>p + 2</code></td>
+<td>1008</td>
+<td><code>x[2]</code></td>
+</tr>
+<tr>
+<td><code>p + 3</code></td>
+<td>1012</td>
+<td><code>x[3]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>两种写法（Two spellings）</strong>：<code>*(p + 3)</code> 就是 <code>x[3]</code> 的值。<strong>下标和指针运算只是同一次访问的两种拼法。</strong></p>
+<p><strong>用指针给数组求和（Summing an Array）：</strong></p>
+<pre><code class="language-c">int x[5] = {1, 2, 3, 4, 5};
+int *p, i, sum = 0;
+p = x;
+for (i = 0; i &lt; 5; i++)
+{
+    sum += *p;   /* 先读 */
+    p++;         /* 再走 */
+}
+printf(&quot;Sum = %d\n&quot;, sum);   /* 15 */
+</code></pre>
+<blockquote>
+<p><strong>为什么用一个单独的 p？</strong> 因为 <code>x</code> <strong>存储的就是数组首位（首元素）的地址</strong>——它本身就是指向 <code>x[0]</code> 的<strong>常量指针</strong>，不能再被重新指向，<code>x++</code> 自然是编译错误。<code>x</code> 是"钉死在首地址上的路标"，而 <code>p</code> 是可以自由挪动的<strong>变量指针</strong>：读数组用 <code>x</code> 就够了，但要"走路"（逐个元素移动），这份活只能交给 <code>p</code>。</p>
+</blockquote>
+<p><strong>指针本身当循环变量（No loop variable needed）：</strong></p>
+<pre><code class="language-c">int x[5] = {1, 2, 3, 4, 5};
+int *p;
+for (p = x; p &lt;= &amp;x[4]; p++)
+    printf(&quot;%d &quot;, *p);       /* 1 2 3 4 5 */
+</code></pre>
+<p>计数器 <code>i</code> 彻底消失，循环条件直接比较指针。这之所以合法，是因为 <code>x[0]..x[4]</code> 位于<strong>一块连续内存</strong>——连续性（contiguity）是指针运算对数组有意义的前提保证。</p>
+<p><strong>边界可以有两种写法，判断符跟着变：</strong></p>
+<p><strong>写法一：边界指向"最后一个元素"→ 用 <code>&lt;=</code></strong></p>
+<pre><code class="language-c">int x[5] = {1, 2, 3, 4, 5};
+int *p;
+for (p = x; p &lt;= (x + 4); p++)   /* x + 4 就是 &amp;x[4]，最后一个元素 */
+    printf(&quot;%d &quot;, *p);           /* 1 2 3 4 5 */
+</code></pre>
+<p><code>x + 4</code> 与 <code>&amp;x[4]</code> 完全等价（数组名 <code>x</code> 本身是首元素地址，<code>x + 4</code> 就是第 5 个元素的地址）。边界<strong>包含</strong>最后一个元素，所以用 <code>&lt;=</code>。</p>
+<p><strong>写法二：边界指向"末尾之后的位置"→ 必须用 <code>&lt;</code></strong></p>
+<pre><code class="language-c">int x[5] = {1, 2, 3, 4, 5};
+int *p;
+for (p = x; p &lt; &amp;x[5]; p++)      /* &amp;x[5] 是最后一个元素之后的地址 */
+    printf(&quot;%d &quot;, *p);           /* 1 2 3 4 5 */
+</code></pre>
+<blockquote>
+<h3 id="注意ampx5-只能取到不能读取-19">⚠️ 注意：<code>&amp;x[5]</code> 只能"取到"，不能"读取"</h3>
+<p><code>&amp;x[5]</code> 是<strong>尾后地址（one past the end）</strong>——C 标准允许<strong>形成</strong>这个地址（它等于 <code>x + 5</code>），也允许把它用于比较，但<strong>绝不允许解引用</strong>：<code>x[5]</code> 已经越界，<code>*p</code> 在这里读到的是数组之外的垃圾值（undefined behavior）。</p>
+<p>所以这个写法<strong>必须用 <code>&lt;</code></strong>。若照抄成 <code>p &lt;= &amp;x[5]</code>，循环会多走一轮，多打印一个垃圾值——这是指针遍历最经典的 off-by-one 陷阱。</p>
+</blockquote>
+<p><strong>两种边界对照：</strong></p>
+<table>
+<thead>
+<tr>
+<th>循环条件</th>
+<th>边界地址的含义</th>
+<th>判断符</th>
+<th>是否安全</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p &lt;= &amp;x[4]</code>（即 <code>p &lt;= x + 4</code>）</td>
+<td>指向<strong>最后一个元素</strong></td>
+<td><code>&lt;=</code></td>
+<td>✅ 安全</td>
+</tr>
+<tr>
+<td><code>p &lt; &amp;x[5]</code>（即 <code>p &lt; x + 5</code>）</td>
+<td>指向<strong>尾后位置</strong>（不含元素）</td>
+<td><code>&lt;</code></td>
+<td>✅ 安全</td>
+</tr>
+<tr>
+<td><code>p &lt;= &amp;x[5]</code></td>
+<td>尾后位置仍被解引用</td>
+<td><code>&lt;=</code></td>
+<td>❌ <strong>越界</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-指针运算规则-rules-for-pointer-operations-20">13. 指针运算规则 Rules for Pointer Operations</h2>
+<p>这十条规定就是指针运算的<strong>全部语法（the whole grammar）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>✅ Allowed（允许）</th>
+<th>❌ Not Allowed（不允许）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把变量地址赋给指针</td>
+<td>指针乘以常数</td>
+</tr>
+<tr>
+<td>把另一个指针的值赋给指针</td>
+<td>两个指针相加</td>
+</tr>
+<tr>
+<td>用 NULL 或 0 初始化</td>
+<td>指针除以任何东西</td>
+</tr>
+<tr>
+<td>前置/后置 <code>++</code>、<code>--</code></td>
+<td>把值赋给任意地址</td>
+</tr>
+<tr>
+<td>加/减一个整数</td>
+<td>把基本类型的值存进指针变量</td>
+</tr>
+<tr>
+<td>同一数组内两指针相减</td>
+<td></td>
+</tr>
+<tr>
+<td>比较同类型两指针</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>课程 Lecture 13 的数组、字符串、结构体，全都是"允许的那一半"投入实际使用。</p>
+</blockquote>
+<p><strong>完整例子（rules at work）：</strong></p>
+<pre><code class="language-c">int main(void)
+{
+    int x[5] = {10, 20, 30, 40, 50};
+    int *p1 = &amp;x[1];
+    int *p2 = &amp;x[4];
+    printf(&quot;*(p1 + 2) = %d\n&quot;, *(p1 + 2));
+    printf(&quot;p2 - p1   = %d\n&quot;, (int)(p2 - p1));
+    printf(&quot;p1 &lt; p2   = %d\n&quot;, p1 &lt; p2);
+    return 0;
+}
+</code></pre>
+<p>输出：</p>
+<pre><code>*(p1 + 2) = 40
+p2 - p1   = 3
+p1 &lt; p2   = 1
+</code></pre>
+<p>逐行解释：</p>
+<ul>
+<li><code>*(p1 + 2)</code>：<code>p1</code> 指向 <code>x[1]</code>，再前进 <strong>2 个 int</strong>（<code>2 × 4 = 8</code> 字节）落在 <code>x[3]</code>，取值 <strong>40</strong>；</li>
+<li><code>p2 - p1</code>：两个指针都指向同一数组，相减得到它们之间的<strong>元素个数</strong> → <strong>3</strong>；</li>
+<li><code>p1 &lt; p2</code>：比较的是地址先后，<code>p1</code> 在 <code>p2</code> 之前，结果为真 → <strong>1</strong>。</li>
+</ul>
+<blockquote>
+<h3 id="重点为什么-p2---p1-输出-3而不是-12-21">⭐ 重点：为什么 <code>p2 - p1</code> 输出 3，而不是 12？</h3>
+<p>因为<strong>指针相减的结果是"元素个数（element count）"，不是"字节数（byte count）"</strong>。</p>
+<p>从 <code>x[1]</code> 到 <code>x[4]</code> 确实跨过 <code>3 × 4 = 12</code> 个字节，但指针减法的单位是<strong>元素</strong>：编译器用字节差除以 <code>sizeof(int)</code> 自动换算——</p>
+<p><code>p2 - p1 = (地址差 12 字节) / sizeof(int) = 12 / 4 = 3</code></p>
+<p>所以指针减法<strong>自带缩放因子</strong>（与 <code>p + 1</code> 前进 4 字节是同一条规则的正反两面）：</p>
+<ul>
+<li>指针 <strong>加</strong>整数 → 前进 <code>n × sizeof(类型)</code> 字节（源码写 <code>+1</code>，实际跳 4）；</li>
+<li>指针 <strong>减</strong>指针 → 字节差 ÷ <code>sizeof(类型)</code>（字节差 12，结果报 3）。</li>
+</ul>
+<p>这也解释了为什么两个指针<strong>只有指向同一个数组时相减才有意义</strong>——只有在同一块连续内存里，"间隔几个元素"才有确定答案。</p>
+</blockquote>
+<hr />
+<h2 id="14-指针与二维数组-two-dimensional-arrays-22">14. 指针与二维数组 Two-Dimensional Arrays</h2>
+<p>编译器把二维数组<strong>按行（row-wise）</strong>存放在一块连续内存中，起点是首元素的基址。</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Element accessed</th>
+<th>Pointer spelling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int a[3][4]</code></td>
+<td><code>a[i][j]</code></td>
+<td><code>*(*(a + i) + j)</code></td>
+</tr>
+<tr>
+<td><code>int *p = a[0]</code></td>
+<td><code>a[i][j]</code></td>
+<td><code>*(p + 4 * i + j)</code></td>
+</tr>
+<tr>
+<td><code>int *p = a[0]</code></td>
+<td><code>a[2][3]</code></td>
+<td><code>*(p + 11)</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>行宽就是缩放因子（The row width is the scale factor）</strong>：每行 4 列时，<code>i</code> 加 1，指针移动 4 个元素——整整一行。这也是为什么<strong>列数必须在声明时固定</strong>：编译器做存储映射（storage mapping）时需要它。</p>
+</blockquote>
+<hr />
+<h2 id="15-指针与字符串-pointers-and-strings-23">15. 指针与字符串 Pointers and Strings</h2>
+<p><strong>一种造字符串的新方式（A new way to make a string）：</strong></p>
+<pre><code class="language-c">int main(void)
+{
+    char str1[5] = &quot;good&quot;;
+    char *str2 = &quot;good&quot;;
+    printf(&quot;%s\n&quot;, str1);
+    printf(&quot;%s\n&quot;, str2);
+    return 0;
+}
+</code></pre>
+<p>输出：</p>
+<pre><code>good
+good
+</code></pre>
+<ul>
+<li><code>char *str = "good"</code> 会为字符串字面量创建存储，并把<strong>首字符的地址</strong>存进 <code>str</code>。运行时的赋值 <code>str = "good"</code> 也是同理。</li>
+<li><strong>这不是拷贝（Not a copy）</strong>：<code>str</code> 是指针不是字符串——C 从不通过赋值拷贝字符串。</li>
+<li><strong>打印不用星号</strong>：<code>str</code> 就是字符串的名字，<code>%s</code> 或 <code>puts</code> 会替你走完整条字符串。</li>
+</ul>
+<p><strong>用指针数字符串长度（String Length by Pointers）：</strong></p>
+<pre><code class="language-c">char name[20] = &quot;Beijing&quot;;
+char *cptr = name;
+while (*cptr != '\0')
+    cptr++;
+length = cptr - name;    /* 7 */
+</code></pre>
+<blockquote>
+<p><strong>先走后减（Walk, then subtract）</strong>：指针从 <code>name[0]</code> 出发，走到 <code>\0</code> 停下。循环结束时 <code>cptr</code> 正停在终止符上——<code>cptr - name</code> 恰好就是它前面的字符数。<code>\0</code> 守卫（the null guard）是所有字符串例程共用的循环条件。</p>
+</blockquote>
+<p><strong>数组名 vs 指针赋值（Array Name vs Pointer Assignment）：</strong></p>
+<pre><code class="language-c">char *name;
+/* char arr[20];  arr = &quot;Delhi&quot;;  不行：arr 是数组 */
+name = &quot;Delhi&quot;;    /* 可以：字符串字面量本身就是一个指针 */
+</code></pre>
+<ul>
+<li><strong>字面量是指针（The literal is a pointer）</strong>：字符串常量总是"指向自己的指针"，所以 char 指针随时可以指向 <code>"Delhi"</code>；</li>
+<li><strong>数组不行（But the array cannot）</strong>：同样的赋值对字符数组不成立——数组名是<strong>常量指针（constant pointer）</strong>，不能被重新指向。</li>
+</ul>
+<hr />
+<h2 id="16-指针数组-array-of-pointers-24">16. 指针数组 Array of Pointers</h2>
+<pre><code class="language-c">char *name[3] = {&quot;Beijing&quot;, &quot;Shanghai&quot;, &quot;Xian&quot;};
+for (i = 0; i &lt; 3; i++)
+    printf(&quot;%s\n&quot;, name[i]);
+</code></pre>
+<p>输出：</p>
+<pre><code>Beijing
+Shanghai
+Xian
+</code></pre>
+<p><strong>为什么省内存（Why pointers save memory）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>空间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char table[3][25]</code></td>
+<td>3 整行 × 25 = <strong>75 字节</strong>，无论名字多短</td>
+</tr>
+<tr>
+<td><code>char *name[3]</code></td>
+<td>只存实际用到的字符 + 3 个地址</td>
+</tr>
+</tbody>
+</table>
+<p>长短不一的行称为<strong>参差数组（ragged arrays）</strong>，指针处理它们最拿手。</p>
+<p><strong>⚠️ 注意括号 <code>*p[3]</code> vs <code>(*p)[3]</code>：</strong></p>
+<ul>
+<li><code>*p[3]</code>：<strong>3 个指针的数组</strong>（array of 3 pointers）——因为 <code>[]</code> 优先级高于 <code>*</code>；</li>
+<li><code>(*p)[3]</code>：<strong>1 个指向"含 3 个元素的数组"的指针</strong>（pointer to an array）。</li>
+</ul>
+<hr />
+<h2 id="17-输出参数函数返回多个值-output-parameters-25">17. 输出参数：函数返回多个值 Output Parameters</h2>
+<p><code>return</code> 只能带回一个值。想带回更多？让参数把结果"带出去"。</p>
+<pre><code class="language-c">void sum_diff(int a, int b, int *sum, int *diff);
+
+int main(void)
+{
+    int x = 20, y = 10, s, d;
+    sum_diff(x, y, &amp;s, &amp;d);       /* 把 s、d 的地址传进去 */
+    printf(&quot;s = %d\n&quot;, s);        /* 30 */
+    printf(&quot;d = %d\n&quot;, d);        /* 10 */
+    return 0;
+}
+
+void sum_diff(int a, int b, int *sum, int *diff)
+{
+    *sum  = a + b;    /* 写进 main 里 s 所在的位置 */
+    *diff = a - b;
+}
+</code></pre>
+<blockquote>
+<p><strong>Call by pointers / pass by pointers（指针传参，或称 call by reference）</strong>：函数体内 <code>*sum = a + b</code> 直接写入了 <code>main</code> 中 <code>s</code> 占据的那个存储位置。</p>
+</blockquote>
+<p><strong>五条规则 Rules for Pass by Pointers：</strong></p>
+<ol>
+<li><strong>Types match</strong>：实参与形参类型必须一致；</li>
+<li><strong>Addresses only</strong>：实参是调用函数中局部变量的<strong>地址</strong>；</li>
+<li><strong>Stars in the header</strong>：形参前缀间接运算符 <code>*</code>；</li>
+<li><strong>Stars in the prototype</strong>：函数原型里也要带星号；</li>
+<li><strong>Stars in the body</strong>：函数体内用 <code>*</code> 访问每个实参。</li>
+</ol>
+<blockquote>
+<p><strong>Value copies, pointers reach（值拷贝，指针直达）</strong>：pass by value 拷贝数据，原数据不会意外被改；pass by pointers 传地址，被调函数直接操作<strong>调用者的数据</strong>——这正是"返回多个结果"所需要的。</p>
+</blockquote>
+<p><strong>经典例子：change() 与 exchange()</strong></p>
+<pre><code class="language-c">/* 修改单个变量 */
+void change(int *p) { *p = *p + 10; }
+/* 调用：change(&amp;x);   → x 从 20 变 30 */
+
+/* 交换两个变量 */
+void exchange(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+/* 调用：exchange(&amp;x, &amp;y);  输入 20 40 → x=40, y=20 */
+</code></pre>
+<p>顺带一提——<strong><code>scanf("%d %d", &amp;x, &amp;y)</code> 用的正是这套机制</strong>。</p>
+<p><strong>用指针拷贝字符串 copy()：</strong></p>
+<pre><code class="language-c">void copy(char *s1, char *s2)
+{
+    while ((*s1++ = *s2++) != '\0')
+        ;
+}
+</code></pre>
+<blockquote>
+<p><strong>读、拷、再走（Read, copy, then step）</strong>：<code>*s2++</code> 是 <code>s2</code> 在移动<strong>之前</strong>所指的字符（后缀规则）；每赋值一次 <code>s1</code> 同样后移一步。每个被拷贝的字符都与 <code>\0</code> 比较，所以终止符一被拷过去循环立刻停止。<strong>数组作参数传的就是地址</strong>——传数组等于传首元素地址。</p>
+</blockquote>
+<hr />
+<h2 id="18-返回指针的函数-functions-returning-pointers-26">18. 返回指针的函数 Functions Returning Pointers</h2>
+<pre><code class="language-c">int *larger(int *x, int *y);
+
+int main(void)
+{
+    int a = 10, b = 20;
+    int *p;
+    p = larger(&amp;a, &amp;b);
+    printf(&quot;larger = %d\n&quot;, *p);   /* 20 */
+    return 0;
+}
+
+int *larger(int *x, int *y)
+{
+    if (*x &gt; *y)
+        return x;
+    return y;
+}
+</code></pre>
+<p><code>larger</code> 接收两个地址，返回<strong>较大值所在的地址</strong>。于是 <code>p</code> 指向 <code>b</code>，<code>*p</code> 打印 20。</p>
+<blockquote>
+<p><strong>一条红线（One red line）</strong>：返回的地址必须属于<strong>调用函数（calling function）</strong>。返回被调函数局部变量的地址是错误——那个变量在函数返回时就死了（dies when the function returns）。</p>
+</blockquote>
+<hr />
+<h2 id="19-函数指针-pointers-to-functions-27">19. 函数指针 Pointers to Functions</h2>
+<p>函数和变量一样，有类型、有地址。</p>
+<pre><code class="language-c">/* type (*fptr)();   声明一个指向函数的指针                  */
+/* type *gptr();     声明一个【返回指针的函数】——完全不同！  */
+/* (*p1)(x, y)  等价于  mul(x, y)                           */
+</code></pre>
+<p><strong>括号不能省（Parens or it flips）</strong>：去掉括号，含义翻转——<code>type *gptr()</code> 声明的是"返回指针的函数"，那是上一节的内容。</p>
+<p><strong>用法</strong>：把函数名赋给指针即完成指向；之后 <code>(*p1)(x, y)</code> 调用的就是 <code>mul(x, y)</code>。</p>
+<p><strong>实战：一张函数值表（A Table of Function Values）</strong></p>
+<pre><code class="language-c">double y(double x)
+{
+    return x * x;
+}
+
+void table(double (*f)(double), double a, double b, double s)
+{
+    double i, value;
+    for (i = a; i &lt;= b; i += s)
+    {
+        value = (*f)(i);
+        printf(&quot;%5.2f %10.4f\n&quot;, i, value);
+    }
+}
+
+int main(void)
+{
+    printf(&quot;   x    y = x*x\n&quot;);
+    table(y, 0.0, 2.0, 0.5);
+    return 0;
+}
+</code></pre>
+<p>输出：</p>
+<pre><code>   x    y = x*x
+ 0.00     0.0000
+ 0.50     0.2500
+ 1.00     1.0000
+ 1.50     2.2500
+ 2.00     4.0000
+</code></pre>
+<blockquote>
+<p><strong>一张表，多个函数（One table, many functions）</strong>：<code>table</code> 的第一个参数是函数指针——换一个函数传进去，同一张表打印出不同的列。</p>
+</blockquote>
+<hr />
+<h2 id="20-void-指针与类型兼容性-void-pointers-28">20. void 指针与类型兼容性 void Pointers</h2>
+<p><strong>不兼容（Incompatibility）</strong>：每个指针都存地址，但指针<strong>还携带类型</strong>。不同指针类型之间直接赋值是不允许的；显式强制转换（explicit cast）可以使其合法。</p>
+<pre><code class="language-c">int x = 10;
+void *vp;
+/* char *p;  p = &amp;x;   不行：指针类型不兼容            */
+vp = &amp;x;                      /* void 指针接受任何类型    */
+printf(&quot;%d\n&quot;, *(int *)vp);   /* 使用时必须先转回原类型   */
+</code></pre>
+<blockquote>
+<p><strong>通用指针（The generic pointer）</strong>：<code>void *</code> 是唯一的例外——任何指针类型都可以赋给它、也可以从它赋回来（无需转换）。但正因为它是"通用"的，它没有对象类型，<strong>不能直接解引用</strong>（cannot be dereferenced as it stands），使用前必须转换回具体类型。</p>
+</blockquote>
+<hr />
+<h2 id="21-指针与结构体-pointers-and-structures-29">21. 指针与结构体 Pointers and Structures</h2>
+<pre><code class="language-c">struct invent
+{
+    char  name[15];
+    int   number;
+    float price;
+};
+
+struct invent *ptr;
+ptr = product;    /* product 是结构体数组 */
+</code></pre>
+<ul>
+<li><strong>指向首条记录（Point at the first record）</strong>：和数组名一样，结构体数组名代表其第 0 个元素的地址，<code>ptr = product</code> 让 ptr 指向 <code>product[0]</code>；</li>
+<li><strong>箭头运算符（the arrow operator）<code>-&gt;</code></strong>：由减号 <code>-</code> 和大于号 <code>&gt;</code> 组成，用于访问成员：<code>ptr-&gt;name</code>、<code>ptr-&gt;number</code>、<code>ptr-&gt;price</code>；</li>
+<li><strong>长写法（The long form）</strong>：<code>ptr-&gt;number</code> 就是 <code>(*ptr).number</code> 的另一种写法——括号不可省，因为 <code>.</code> 的优先级高于 <code>*</code>。</li>
+</ul>
+<p><strong>遍历结构体数组（Walking an Array of Structures）：</strong></p>
+<pre><code class="language-c">struct invent product[2];
+struct invent *ptr;
+int i;
+
+for (i = 0; i &lt; 2; i++)
+{
+    printf(&quot;Enter name, number, price: &quot;);
+    scanf(&quot;%s %d %f&quot;, product[i].name,
+          &amp;product[i].number, &amp;product[i].price);
+}
+
+printf(&quot;Name       Number      Price\n&quot;);
+for (ptr = product; ptr &lt; product + 2; ptr++)
+    printf(&quot;%-10s %6d %10.2f\n&quot;,
+           ptr-&gt;name, ptr-&gt;number, ptr-&gt;price);
+</code></pre>
+<p>示例运行（Sample screen）：</p>
+<pre><code>Enter name, number, price: RAM 21 120
+Enter name, number, price: SHYAM 18 75.5
+Name       Number      Price
+RAM            21     120.00
+SHYAM          18      75.50
+</code></pre>
+<blockquote>
+<p><strong>一次 ++ 跨一条记录（One ++ per record）</strong>：同一个指针兼任循环控制——<code>ptr</code> 从 <code>product</code> 出发，通过箭头打印一整条记录，<code>ptr++</code> 一步跳到下一条记录（越过 name、number、price 三个成员）。</p>
+</blockquote>
+<p><strong>箭头周围的优先级（Precedence Around the Arrow）</strong>：<code>-&gt;</code> 和 <code>.</code> 拥有<strong>所有运算符中最高的优先级</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>++ptr-&gt;count</code></td>
+<td>增加 <code>count</code>，不是 <code>ptr</code>（箭头先结合）</td>
+</tr>
+<tr>
+<td><code>(++ptr)-&gt;count</code></td>
+<td>先移动 <code>ptr</code>，再取 <code>count</code></td>
+</tr>
+<tr>
+<td><code>ptr++-&gt;count</code></td>
+<td>先访问 <code>count</code>，之后才移动 <code>ptr</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>规则</strong>：按优先级读这类语句，不要从左到右硬读——箭头先抓住它的指针，括号外的 <code>++</code> 和 <code>*</code> 才轮到说话。</p>
+</blockquote>
+<p><strong>高效传结构体（Passing Structures Efficiently）：</strong></p>
+<pre><code class="language-c">void print_invent(struct invent *item);
+
+int main(void)
+{
+    struct invent product = {&quot;RAM&quot;, 21, 120.00f};
+    print_invent(&amp;product);      /* 传地址 */
+    return 0;
+}
+
+void print_invent(struct invent *item)
+{
+    printf(&quot;%s %d %.2f\n&quot;, item-&gt;name, item-&gt;number, item-&gt;price);
+}
+</code></pre>
+<p>输出：<code>RAM 21 120.00</code></p>
+<blockquote>
+<p><strong>从拷贝到地址（From copy to address）</strong>：整条记录按值拷贝既费时间又费内存；传地址只花一个指针。形参声明为<strong>同一 struct 类型的指针</strong>，函数体里通过箭头访问每个成员——<strong>只有函数头变了</strong>，其余不变。</p>
+</blockquote>
+<hr />
+<h2 id="22-常见错误与避坑-troubles-with-pointers-30">22. 常见错误与避坑 Troubles with Pointers</h2>
+<p><strong>四大经典错误（The four classics）：</strong></p>
+<pre><code class="language-c">/* *p = m;            Error : p 从未获得过地址（未初始化就解引用） */
+/* p = m;             Error : 把值存进了指针变量                   */
+/* printf(&quot;%d&quot;, p);   Error : 打印的是地址，不是值                 */
+/* int u;  p = &amp;u;    Error : u 自己都没初始化                     */
+</code></pre>
+<p><strong>为什么危险（Why these are dangerous）</strong>：编译器<strong>可能查不出</strong>错误的指针使用——程序照常运行，只是安静地产生垃圾结果（quietly produces nonsense）。调试指针之所以难，正是因为<strong>错误发生点不会崩溃</strong>（nothing crashes at the error site）。</p>
+<p><strong>药方（The cure）</strong>：</p>
+<ol>
+<li><strong>先初始化再使用</strong>（Initialize before use）；</li>
+<li><strong>类型保持匹配</strong>（Keep the types matched）；</li>
+<li><strong>有意识地使用两个运算符</strong>（Apply <code>&amp;</code> and <code>*</code> deliberately）——尊重优先级，噩梦就只是一个工具（the nightmare stays a tool）。</li>
+</ol>
+<hr />
+<h2 id="23-总结-recap-31">23. 总结 Recap</h2>
+<table>
+<thead>
+<tr>
+<th>核心概念</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>取地址运算符 <code>&amp;</code></strong></td>
+<td>产出变量的地址——<code>scanf</code> 一直在用的那个运算符</td>
+</tr>
+<tr>
+<td><strong>间接引用运算符 <code>*</code></strong></td>
+<td>沿地址找到值——读它、写它、或带缩放因子走过它</td>
+</tr>
+<tr>
+<td><strong>数组名就是地址</strong></td>
+<td><code>x</code> 即 <code>&amp;x[0]</code>；<code>p = x</code> 后 <code>*(p + i)</code> 与 <code>x[i]</code> 是同一次访问的两种拼法；字符串指针数组（ragged arrays）省内存</td>
+</tr>
+<tr>
+<td><strong>地址作参数</strong></td>
+<td>输出参数返回多个值；<code>exchange</code> 交换调用者自己的数据；函数可以返回地址；箭头 <code>-&gt;</code> 直达结构体成员</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Handle with care（小心使用）</strong>：先初始化、匹配类型、尊重优先级——指针这门"噩梦"，就永远只是你最锋利的工具。</p>
+</blockquote>
+<hr />
+<h2 id="附录一页速查-quick-reference-32">附录：一页速查 Quick Reference</h2>
+<pre><code class="language-c">/* 声明与初始化 */
+int  *p  = &amp;x;        /* p 指向 int          */
+int **pp = &amp;p;        /* 指针的指针          */
+int  *q  = NULL;      /* 空指针，唯一合法常量 */
+char *s  = &quot;hello&quot;;   /* 字符串字面量 → 指针 */
+
+/* 解引用 */
+*p  = 25;             /* 写：改变 x 本身     */
+n   = *p;             /* 读：等价于 n = x    */
+**pp;                 /* 沿链条走两级        */
+
+/* 数组 */
+int a[5];  int *pa = a;      /* 无 &amp; */
+a[i]  ==  *(pa + i);         /* 两种拼法 */
+pa++;                        /* 移动 sizeof(int) 字节 */
+/* a++; 错误：数组名是常量指针 */
+
+/* 字符串 */
+while (*s != '\0') s++;      /* 走到终止符 */
+len = s - name;              /* 指针差 = 元素个数 */
+
+/* 结构体 */
+struct invent *ptr = product;
+ptr-&gt;price;                  /* 即 (*ptr).price */
+ptr++;                       /* 跳过一整条记录   */
+
+/* 输出参数 */
+void f(int *out) { *out = 42; }
+f(&amp;result);                  /* result == 42 */
+</code></pre>
+</main>
+</div>
+<footer>Webpage Designed by <a href="https://space.bilibili.com/510463176" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">ACTV</a> · Based on Lecture11-Pointers(1).pptx by Haiyang Liu · Textbook: E Balagurusamy, Programming in ANSI C (8e) Ch 12</footer>
+<script>
+function toggleTheme(){
+  document.documentElement.classList.toggle('dark');
+  localStorage.setItem('pt-theme', document.documentElement.classList.contains('dark')?'dark':'light');
+}
+if(localStorage.getItem('pt-theme')==='dark') document.documentElement.classList.add('dark');
+
+/* --- tiny C highlighter --- */
+const KW = /\b(int|char|float|double|void|long|short|unsigned|signed|struct|sizeof|return|if|else|while|for|do|break|continue|const|NULL)\b/g;
+function hi(code){
+  let s = code
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // comments first (line comments)
+  s = s.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01$1\x02');
+  // strings & chars
+  s = s.replace(/("(?:[^"\\]|\\.)*")/g, '\x03$1\x04');
+  s = s.replace(/('(?:[^'\\]|\\.)')/g, '\x03$1\x04');
+  // numbers
+  s = s.replace(/\b(\d+\.?\d*f?)\b/g, '\x05$1\x06');
+  // keywords & types
+  s = s.replace(KW, m => '\x07'+m+'\x08');
+  // function names before (
+  s = s.replace(/\b([a-zA-Z_]\w*)(\s*)(?=\()/g, (m,f,g)=> '\x0b'+f+'\x0c'+g);
+  // restore
+  s = s.replace(/\x01/g,'<span class="cm">').replace(/\x02/g,'</span>');
+  s = s.replace(/\x03/g,'<span class="st">').replace(/\x04/g,'</span>');
+  s = s.replace(/\x05/g,'<span class="nm">').replace(/\x06/g,'</span>');
+  s = s.replace(/\x07/g,'<span class="kw">').replace(/\x08/g,'</span>');
+  s = s.replace(/\x0b/g,'<span class="fn">').replace(/\x0c/g,'</span>');
+  return s;
+}
+document.querySelectorAll('main pre code').forEach(el=>{
+  // keep &amp; back for regex? we escaped inside hi(); pass raw text
+  el.innerHTML = hi(el.textContent);
+});
+
+/* --- copy buttons on code blocks --- */
+const ICON_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_OK   = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function copyText(text, done){
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, () => fallback());
+  } else { fallback(); }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+}
+
+document.querySelectorAll('main pre').forEach(pre=>{
+  const code = pre.querySelector('code');
+  if (!code) return;
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.title = '复制代码 Copy code';
+  btn.setAttribute('aria-label', 'Copy code');
+  btn.innerHTML = ICON_COPY;
+  btn.addEventListener('click', ()=>{
+    copyText(code.textContent, ()=>{
+      btn.classList.add('copied');
+      btn.innerHTML = ICON_OK;
+      btn.title = '已复制 Copied!';
+      setTimeout(()=>{
+        btn.classList.remove('copied');
+        btn.innerHTML = ICON_COPY;
+        btn.title = '复制代码 Copy code';
+      }, 1600);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+/* --- scroll-spy: highlight the section currently in view --- */
+(function(){
+  const nav   = document.getElementById('toc');
+  const links = Array.from(document.querySelectorAll('.toc-link'));
+  const heads = links.map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+  let current = -1, ticking = false;
+
+  function markActive(i){
+    if (i === current) return;
+    current = i;
+    links.forEach((a,k)=>{
+      a.classList.toggle('active', k === i);
+      const row = a.closest('.toc-item');
+      if (row) row.classList.toggle('active-item', k === i);
+    });
+    // keep the active item inside the visible area of the sidebar
+    const act = links[i];
+    if (!act) return;
+    const r = act.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    if (r.top < nr.top + 70 || r.bottom > nr.bottom - 20){
+      nav.scrollTo({ top: nav.scrollTop + (r.top - nr.top) - nav.clientHeight/2 + 40, behavior:'smooth' });
+    }
+  }
+
+  function spy(){
+    ticking = false;
+    const line = window.scrollY + 130;   // reading line (below the sticky topbar)
+    let idx = 0;
+    for (let i = 0; i < heads.length; i++){
+      const h = heads[i];
+      if (h && h.offsetTop <= line) idx = i;
+    }
+    // near the very bottom of the page, always light the last item
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 60) idx = links.length - 1;
+    markActive(idx);
+  }
+
+  function onScroll(){
+    if (!ticking){ ticking = true; requestAnimationFrame(spy); }
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll);
+  links.forEach((a,i)=>a.addEventListener('click', ()=>markActive(i)));
+  spy();
+})();
+
+/* --- star (bookmark) sections --- */
+(function(){
+  const KEY = 'pt-stars';
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ saved = []; }
+  const stars = new Set(Array.isArray(saved) ? saved : []);
+
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(Array.from(stars))); } catch(e){}
+  }
+
+  document.querySelectorAll('.toc-item').forEach(item => {
+    const link = item.querySelector('.toc-link');
+    const btn  = item.querySelector('.star');
+    if (!link || !btn) return;
+    const id = link.getAttribute('href').slice(1);
+
+    function paint(){
+      const on = stars.has(id);
+      item.classList.toggle('starred', on);
+      btn.textContent = on ? '★' : '☆';
+      btn.title = on ? '取消标星 / Unstar' : '标星 / Star this section';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function toggle(e){
+      e.preventDefault();
+      e.stopPropagation();
+      if (stars.has(id)) stars.delete(id); else stars.add(id);
+      persist();
+      paint();
+    }
+    btn.addEventListener('click', toggle);
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ toggle(e); }
+    });
+    paint();
+  });
+})();
+</script>
+</body>
+</html>
