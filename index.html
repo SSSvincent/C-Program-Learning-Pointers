@@ -94,8 +94,33 @@ main h2::before{content:""; display:inline-block; width:10px; height:10px;
   border-radius:3px; background:var(--accent); margin-right:12px;}
 /* 锚点跳转时为吸顶栏留出空间，避免标题被挡住 */
 main h1,main h2,main h3,main h4,main h5,main h6{scroll-margin-top:76px;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
 main h3{font-size:17.5px; margin:1.6em 0 .6em; color:var(--accent);}
 main a{color:var(--accent);}
+/* 正文顶部目录：把扁平列表做成可点击的目录卡片 */
+.body-toc-link{
+  text-decoration:none; color:var(--text);
+  transition:color .15s ease;
+}
+.body-toc-link:hover{color:var(--accent);}
+ol.body-toc{
+  list-style:none; counter-reset:toc; padding:14px 16px; margin:1.2em 0 2em;
+  columns:2; column-gap:10px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; box-shadow:var(--shadow); font-size:14.5px;
+}
+ol.body-toc li{
+  counter-increment:toc; display:flex; align-items:baseline; gap:8px;
+  margin:0; padding:5px 8px; border-radius:8px; break-inside:avoid;
+  transition:background .15s ease;
+}
+ol.body-toc li:hover{background:var(--accent-soft);}
+ol.body-toc li::before{
+  content:counter(toc) "."; color:var(--accent); font-size:12.5px;
+  min-width:18px; text-align:right; opacity:.85;
+}
+@media (max-width:700px){ ol.body-toc{columns:1;} }
 main blockquote{
   margin:1.2em 0; padding:12px 18px; border-left:4px solid var(--quote-bd);
   background:var(--quote-bg); border-radius:0 10px 10px 0; color:var(--text);
@@ -199,30 +224,30 @@ footer{padding:26px 40px; color:var(--text-dim); font-size:12.5px; border-top:1p
 </blockquote>
 <hr />
 <h2 id="目录-2">目录</h2>
-<ol>
-<li><a href="#1-为什么需要指针-why-pointers">为什么需要指针 Why Pointers</a></li>
-<li><a href="#2-内存的组织方式-memory-organization">内存的组织方式 Memory Organization</a></li>
-<li><a href="#3-一个变量的两个名字-a-variable-has-two-names">一个变量的两个名字 A Variable Has Two Names</a></li>
-<li><a href="#4-什么是指针变量-what-is-a-pointer-variable">什么是指针变量 What Is a Pointer Variable</a></li>
-<li><a href="#5-取地址运算符--address-operator">取地址运算符 &amp;（Address Operator）</a></li>
-<li><a href="#6-指针变量的声明-declaring-pointer-variables">指针变量的声明 Declaring Pointer Variables</a></li>
-<li><a href="#7-指针的初始化与-null">指针的初始化与 NULL</a></li>
-<li><a href="#8-间接引用运算符--indirection-operator">间接引用运算符 *（Indirection Operator）</a></li>
-<li><a href="#9-指针链-chain-of-pointers-int">指针链 Chain of Pointers</a></li>
-<li><a href="#10-指针表达式求值-pointer-expressions">指针表达式求值 Pointer Expressions</a></li>
-<li><a href="#11-指针的增减与缩放因子-scale-factors">指针的增减与缩放因子 Scale Factors</a></li>
-<li><a href="#12-指针与数组-pointers-and-arrays">指针与数组 Pointers and Arrays</a></li>
-<li><a href="#13-指针运算规则-rules-for-pointer-operations">指针运算规则 Rules for Pointer Operations</a></li>
-<li><a href="#14-指针与二维数组-two-dimensional-arrays">指针与二维数组 Two-Dimensional Arrays</a></li>
-<li><a href="#15-指针与字符串-pointers-and-strings">指针与字符串 Pointers and Strings</a></li>
-<li><a href="#16-指针数组-array-of-pointers">指针数组 Array of Pointers</a></li>
-<li><a href="#17-输出参数函数返回多个值-output-parameters">输出参数：函数返回多个值 Output Parameters</a></li>
-<li><a href="#18-返回指针的函数-functions-returning-pointers">返回指针的函数 Functions Returning Pointers</a></li>
-<li><a href="#19-函数指针-pointers-to-functions">函数指针 Pointers to Functions</a></li>
-<li><a href="#20-void-指针与类型兼容性-void-pointers">void 指针与类型兼容性 void Pointers</a></li>
-<li><a href="#21-指针与结构体-pointers-and-structures">指针与结构体 Pointers and Structures</a></li>
-<li><a href="#22-常见错误与避坑-troubles-with-pointers">常见错误与避坑 Troubles with Pointers</a></li>
-<li><a href="#23-总结-recap">总结 Recap</a></li>
+<ol class="body-toc">
+<li><a class="body-toc-link" href="#1-为什么需要指针-why-pointers-3">为什么需要指针 Why Pointers</a></li>
+<li><a class="body-toc-link" href="#2-内存的组织方式-memory-organization-4">内存的组织方式 Memory Organization</a></li>
+<li><a class="body-toc-link" href="#3-一个变量的两个名字-a-variable-has-two-names-5">一个变量的两个名字 A Variable Has Two Names</a></li>
+<li><a class="body-toc-link" href="#4-什么是指针变量-what-is-a-pointer-variable-6">什么是指针变量 What Is a Pointer Variable</a></li>
+<li><a class="body-toc-link" href="#5-取地址运算符-ampaddress-operator-7">取地址运算符 &amp;（Address Operator）</a></li>
+<li><a class="body-toc-link" href="#6-指针变量的声明-declaring-pointer-variables-9">指针变量的声明 Declaring Pointer Variables</a></li>
+<li><a class="body-toc-link" href="#7-指针的初始化与-null-10">指针的初始化与 NULL</a></li>
+<li><a class="body-toc-link" href="#8-间接引用运算符-indirection-operator-12">间接引用运算符 *（Indirection Operator）</a></li>
+<li><a class="body-toc-link" href="#9-指针链-chain-of-pointersint-14">指针链 Chain of Pointers</a></li>
+<li><a class="body-toc-link" href="#10-指针表达式求值-pointer-expressions-16">指针表达式求值 Pointer Expressions</a></li>
+<li><a class="body-toc-link" href="#11-指针的增减与缩放因子-scale-factors-17">指针的增减与缩放因子 Scale Factors</a></li>
+<li><a class="body-toc-link" href="#12-指针与数组-pointers-and-arrays-18">指针与数组 Pointers and Arrays</a></li>
+<li><a class="body-toc-link" href="#13-指针运算规则-rules-for-pointer-operations-20">指针运算规则 Rules for Pointer Operations</a></li>
+<li><a class="body-toc-link" href="#14-指针与二维数组-two-dimensional-arrays-22">指针与二维数组 Two-Dimensional Arrays</a></li>
+<li><a class="body-toc-link" href="#15-指针与字符串-pointers-and-strings-23">指针与字符串 Pointers and Strings</a></li>
+<li><a class="body-toc-link" href="#16-指针数组-array-of-pointers-24">指针数组 Array of Pointers</a></li>
+<li><a class="body-toc-link" href="#17-输出参数函数返回多个值-output-parameters-25">输出参数：函数返回多个值 Output Parameters</a></li>
+<li><a class="body-toc-link" href="#18-返回指针的函数-functions-returning-pointers-26">返回指针的函数 Functions Returning Pointers</a></li>
+<li><a class="body-toc-link" href="#19-函数指针-pointers-to-functions-27">函数指针 Pointers to Functions</a></li>
+<li><a class="body-toc-link" href="#20-void-指针与类型兼容性-void-pointers-28">void 指针与类型兼容性 void Pointers</a></li>
+<li><a class="body-toc-link" href="#21-指针与结构体-pointers-and-structures-29">指针与结构体 Pointers and Structures</a></li>
+<li><a class="body-toc-link" href="#22-常见错误与避坑-troubles-with-pointers-30">常见错误与避坑 Troubles with Pointers</a></li>
+<li><a class="body-toc-link" href="#23-总结-recap-31">总结 Recap</a></li>
 </ol>
 <hr />
 <h2 id="1-为什么需要指针-why-pointers-3">1. 为什么需要指针 Why Pointers</h2>
