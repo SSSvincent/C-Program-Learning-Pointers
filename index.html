@@ -948,7 +948,8 @@ p1 &lt; p2   = 1
 </blockquote>
 <hr />
 <h2 id="14-指针与二维数组-two-dimensional-arrays-22">14. 指针与二维数组 Two-Dimensional Arrays</h2>
-<p>编译器把二维数组<strong>按行（row-wise）</strong>存放在一块连续内存中，起点是首元素的基址。</p>
+<p>编译器把二维数组<strong>按行（row-wise）</strong>存放在<strong>一块连续内存</strong>里，起点是首元素 <code>a[0][0]</code> 的<strong>基址（base address）</strong>。所谓"二维"，只是<strong>编译器替你做的下标换算（storage mapping）</strong>——内存里仍然是一条直线上的一串元素。</p>
+<p><strong>声明、元素与指针拼法：</strong></p>
 <table>
 <thead>
 <tr>
@@ -975,8 +976,75 @@ p1 &lt; p2   = 1
 </tr>
 </tbody>
 </table>
+<p><strong>三层拆解 <code>*(*(a + i) + j)</code>——每一层剥掉一颗星：</strong></p>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>它是什么</th>
+<th>类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a + i</code></td>
+<td>第 <code>i</code> <strong>行</strong>的起始地址（一次跳过 <code>i × 4</code> 个 int）</td>
+<td><code>int (*)[4]</code>，指向"含 4 个 int 的一行"</td>
+</tr>
+<tr>
+<td><code>*(a + i)</code></td>
+<td>第 <code>i</code> 行<strong>首元素</strong>的地址，等价于 <code>a[i]</code></td>
+<td><code>int *</code></td>
+</tr>
+<tr>
+<td><code>*(*(a + i) + j)</code></td>
+<td>第 <code>i</code> 行第 <code>j</code> 列的那<strong>个元素</strong>，等价于 <code>a[i][j]</code></td>
+<td><code>int</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>a</code> 不是 <code>int *</code>，而是 <strong><code>int (*)[4]</code>（指向一行的指针）</strong>——正因如此 <code>a + i</code> 才会跳过<strong>整整一行</strong>，而不是一个元素。这是二维数组最容易被忽略的类型细节。</p>
+<p><strong>一次具体的地址走查</strong>（假设 <code>a</code> 的基址是 1000，<code>sizeof(int) = 4</code>，每行 4 列）：</p>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>地址</th>
+<th>扁平写法</th>
+<th>行内偏移</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a[0][0]</code></td>
+<td>1000</td>
+<td><code>*(p + 0)</code></td>
+<td><code>4*0 + 0</code></td>
+</tr>
+<tr>
+<td><code>a[0][3]</code></td>
+<td>1012</td>
+<td><code>*(p + 3)</code></td>
+<td><code>4*0 + 3</code></td>
+</tr>
+<tr>
+<td><code>a[1][0]</code></td>
+<td>1016</td>
+<td><code>*(p + 4)</code></td>
+<td><code>4*1 + 0</code></td>
+</tr>
+<tr>
+<td><code>a[2][3]</code></td>
+<td>1044</td>
+<td><code>*(p + 11)</code></td>
+<td><code>4*2 + 3</code></td>
+</tr>
+</tbody>
+</table>
 <blockquote>
-<p><strong>行宽就是缩放因子（The row width is the scale factor）</strong>：每行 4 列时，<code>i</code> 加 1，指针移动 4 个元素——整整一行。这也是为什么<strong>列数必须在声明时固定</strong>：编译器做存储映射（storage mapping）时需要它。</p>
+<p><code>a[2][3]</code> 的两条路殊途同归：走"行指针"是 <code>*(*(a + 2) + 3)</code>；走"扁平指针"是 <code>*(p + 4 * 2 + 3)</code> = <code>*(p + 11)</code>。<strong>11 = 行号 × 列数 + 列号</strong>，而 <code>4</code> 这个列数，就是这次乘法里的缩放因子。</p>
+<p>扁平视角的起点还可以直接写 <code>int *p = &amp;a[0][0];</code>——<code>a[0]</code> 退化为<code>int *</code>，与它完全等价。</p>
+<p><strong>行宽就是缩放因子（The row width is the scale factor）</strong>：每行 4 列时，<code>i</code> 加 1，指针移动 4 个元素——整整一行。这也是为什么<strong>列数必须在声明时固定</strong>：编译器做存储映射（storage mapping）时需要它；行数则可以由初始化列表的长度推出来。</p>
 </blockquote>
 <hr />
 <h2 id="15-指针与字符串-pointers-and-strings-23">15. 指针与字符串 Pointers and Strings</h2>
@@ -999,6 +1067,44 @@ good
 <li><strong>这不是拷贝（Not a copy）</strong>：<code>str</code> 是指针不是字符串——C 从不通过赋值拷贝字符串。</li>
 <li><strong>打印不用星号</strong>：<code>str</code> 就是字符串的名字，<code>%s</code> 或 <code>puts</code> 会替你走完整条字符串。</li>
 </ul>
+<p><strong>同样写 <code>"good"</code>，两种写法完全不同：</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>char str1[5] = "good";</code></th>
+<th><code>char *str2 = "good";</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>str1</code> / <code>str2</code> 是什么</td>
+<td>数组，占 <strong>5 字节</strong>（4 个字符 + <code>'\0'</code>）</td>
+<td>指针，占 4/8 字节，只存首字符地址</td>
+</tr>
+<tr>
+<td>数据存在哪</td>
+<td>自己的栈空间</td>
+<td>只读字符串字面量区（read-only）</td>
+</tr>
+<tr>
+<td>能改指向吗</td>
+<td>不能（<code>str1 = "food";</code> 编译错误）</td>
+<td>能（<code>str2 = "food";</code> 合法）</td>
+</tr>
+<tr>
+<td>能改内容吗</td>
+<td>能（<code>str1[0] = 'G';</code> 合法）</td>
+<td>不建议（改字面量属未定义行为）</td>
+</tr>
+<tr>
+<td><code>sizeof</code></td>
+<td>5</td>
+<td>指针大小（4 或 8）</td>
+</tr>
+</tbody>
+</table>
+<p>这就是"<strong>str 是名字，str2 是地址</strong>"的具体差别：数组自带存储，指针只是替别人的存储做门牌。</p>
 <p><strong>用指针数字符串长度（String Length by Pointers）：</strong></p>
 <pre><code class="language-c">char name[20] = &quot;Beijing&quot;;
 char *cptr = name;
@@ -1009,6 +1115,38 @@ length = cptr - name;    /* 7 */
 <blockquote>
 <p><strong>先走后减（Walk, then subtract）</strong>：指针从 <code>name[0]</code> 出发，走到 <code>\0</code> 停下。循环结束时 <code>cptr</code> 正停在终止符上——<code>cptr - name</code> 恰好就是它前面的字符数。<code>\0</code> 守卫（the null guard）是所有字符串例程共用的循环条件。</p>
 </blockquote>
+<p>走一遍就清楚了（<code>name[20] = "Beijing"</code>，实际只用了前 8 个字节）：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th><code>cptr</code> 指向</th>
+<th><code>*cptr</code></th>
+<th>判断 <code>*cptr != '\0'</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进入循环</td>
+<td><code>name[0]</code></td>
+<td><code>'B'</code></td>
+<td>真 → <code>cptr++</code></td>
+</tr>
+<tr>
+<td>…</td>
+<td><code>name[1]</code> … <code>name[6]</code></td>
+<td><code>'e'</code> … <code>'g'</code></td>
+<td>逐个为真</td>
+</tr>
+<tr>
+<td>第 8 次判断</td>
+<td><code>name[7]</code></td>
+<td><code>'\0'</code></td>
+<td><strong>假 → 循环结束</strong></td>
+</tr>
+</tbody>
+</table>
+<p>此时 <code>cptr - name = 7</code>——<strong>差的是元素个数，不是字节数</strong>，所以 <code>'\0'</code> 本身不计入长度。这也解释了为什么 <code>strlen("Beijing")</code> 是 7 而 <code>sizeof</code> 是 8。</p>
 <p><strong>数组名 vs 指针赋值（Array Name vs Pointer Assignment）：</strong></p>
 <pre><code class="language-c">char *name;
 /* char arr[20];  arr = &quot;Delhi&quot;;  不行：arr 是数组 */
@@ -1048,7 +1186,36 @@ Xian
 </tr>
 </tbody>
 </table>
-<p>长短不一的行称为<strong>参差数组（ragged arrays）</strong>，指针处理它们最拿手。</p>
+<p>把三个名字实际算一遍（<code>"Beijing"</code> 7+1、<code>"Shanghai"</code> 8+1、<code>"Xian"</code> 4+1）：</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>字节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字符本体（含 3 个 <code>'\0'</code>）</td>
+<td>7+1 + 8+1 + 4+1 = <strong>22</strong></td>
+</tr>
+<tr>
+<td>3 个指针（64 位机器，每个 8 字节）</td>
+<td><strong>24</strong></td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>约 46 字节</strong>，而 <code>char table[3][25]</code> 固定 <strong>75 字节</strong></td>
+</tr>
+</tbody>
+</table>
+<p>名字越短、行数越多，指针数组省得越多——而且 <code>char table[3][25]</code> 还有个硬限制：<strong>任何名字超过 24 个字符就会被截断</strong>。长短不一的行称为<strong>参差数组（ragged arrays）</strong>，指针处理它们最拿手。</p>
+<p><strong>几个类型要认清：</strong></p>
+<ul>
+<li><code>name</code> 是"<strong>3 个字符指针组成的数组</strong>"，作表达式时退化为 <code>char **</code>（指向第一个指针）；</li>
+<li><code>name[i]</code> 的类型是 <code>char *</code>——<strong>已经是字符串的地址</strong>，所以 <code>printf("%s", name[i])</code> 不用再加星号；</li>
+<li><code>*name[0]</code> 才是第一个字符 <code>'B'</code>（<code>[]</code> 优先级高于 <code>*</code>，等价于 <code>*(name[0])</code>）。</li>
+</ul>
 <p><strong>⚠️ 注意括号 <code>*p[3]</code> vs <code>(*p)[3]</code>：</strong></p>
 <ul>
 <li><code>*p[3]</code>：<strong>3 个指针的数组</strong>（array of 3 pointers）——因为 <code>[]</code> 优先级高于 <code>*</code>；</li>
@@ -1077,6 +1244,21 @@ void sum_diff(int a, int b, int *sum, int *diff)
 <blockquote>
 <p><strong>Call by pointers / pass by pointers（指针传参，或称 call by reference）</strong>：函数体内 <code>*sum = a + b</code> 直接写入了 <code>main</code> 中 <code>s</code> 占据的那个存储位置。</p>
 </blockquote>
+<p><strong>为什么这样就"传得出去"？</strong> 因为形参 <code>sum</code> 得到的是 <code>&amp;s</code> 的<strong>副本</strong>——副本里装的地址和 <code>&amp;s</code> 一模一样，所以顺着它写，写的就是 <code>main</code> 的 <code>s</code>。三步看清楚：</p>
+<ol>
+<li><strong><code>main</code> 里</strong>：<code>&amp;s</code> 的值是 7000（假设），<code>s</code> 这个格子就在 7000；</li>
+<li><strong>调用时</strong>：实参 <code>&amp;s</code> 被拷进形参 <code>sum</code> —— <code>sum</code> 里装的是 <strong>7000 的副本</strong>（两个格子，同一个地址）；</li>
+<li><strong>函数体内</strong>：<code>*sum = 30</code> 顺着 7000 去写 → 被改的正是 <code>main</code> 的 <code>s</code>。</li>
+</ol>
+<p>换句话说，形参和实参是<strong>两个不同的格子，但格子里装的是同一个门牌号</strong>——所以推开门，进的是同一个房间。</p>
+<p>反过来看<strong>按值传递为什么不行</strong>：</p>
+<pre><code class="language-c">void sum_diff_bad(int a, int b, int sum, int diff)   /* 少了两个星号 */
+{
+    sum  = a + b;    /* 只改了形参 sum 自己这份拷贝 */
+    diff = a - b;    /* main 里的 s、d 纹丝不动   */
+}
+</code></pre>
+<p>形参是<strong>另一间屋子</strong>，改它不影响调用者——这正是"值拷贝，指针直达"（value copies, pointers reach）的区别。</p>
 <p><strong>五条规则 Rules for Pass by Pointers：</strong></p>
 <ol>
 <li><strong>Types match</strong>：实参与形参类型必须一致；</li>
@@ -1137,6 +1319,14 @@ int *larger(int *x, int *y)
 <blockquote>
 <p><strong>一条红线（One red line）</strong>：返回的地址必须属于<strong>调用函数（calling function）</strong>。返回被调函数局部变量的地址是错误——那个变量在函数返回时就死了（dies when the function returns）。</p>
 </blockquote>
+<p>反面教材：</p>
+<pre><code class="language-c">int *bad(void)
+{
+    int local = 5;
+    return &amp;local;     /* ❌ local 随栈帧一起销毁，返回的地址成了野指针 */
+}
+</code></pre>
+<p>函数返回后，<code>local</code> 占的那块栈空间已经被回收，可地址仍然被带了出来——它指向一块"<strong>已经不属于你</strong>"的内存，随后任何一个新函数调用都可能把它覆盖。编译器对此<strong>最多只给 warning</strong>，程序照跑、结果随机。安全的做法只有三种：返回<strong>调用者</strong>变量的地址（如 <code>larger</code>）、返回静态变量（<code>static</code>，生命周期贯穿整个程序）、或返回堆上申请的内存（后续章节的动态内存）。</p>
 <hr />
 <h2 id="19-函数指针-pointers-to-functions-27">19. 函数指针 Pointers to Functions</h2>
 <p>函数和变量一样，有类型、有地址。</p>
@@ -1146,6 +1336,14 @@ int *larger(int *x, int *y)
 </code></pre>
 <p><strong>括号不能省（Parens or it flips）</strong>：去掉括号，含义翻转——<code>type *gptr()</code> 声明的是"返回指针的函数"，那是上一节的内容。</p>
 <p><strong>用法</strong>：把函数名赋给指针即完成指向；之后 <code>(*p1)(x, y)</code> 调用的就是 <code>mul(x, y)</code>。</p>
+<pre><code class="language-c">double y(double x) { return x * x; }
+
+double (*fptr)(double);        /* 指向&quot;收一个 double、返回 double&quot;的函数 */
+fptr = y;                      /* 函数名就是地址，不用加 &amp;（写 &amp;y 也合法） */
+printf(&quot;%.2f\n&quot;, (*fptr)(1.5));   /* 2.25 —— 教材写法，语义最清楚 */
+printf(&quot;%.2f\n&quot;, fptr(1.5));      /* 2.25 —— C 也允许省掉星号      */
+</code></pre>
+<p>函数名在表达式里会<strong>退化为函数地址</strong>（和数组名退化为首地址是同一个道理），所以 <code>table(y, 0.0, 2.0, 0.5)</code> 里的 <code>y</code> 传的就是"函数 <code>y</code> 的地址"。<code>(*fptr)(x)</code> 读作"先沿指针取到函数，再用 <code>x</code> 调用它"——三颗括号各司其职：<code>(*fptr)</code> 是函数，最后一对才是实参表。</p>
 <p><strong>实战：一张函数值表（A Table of Function Values）</strong></p>
 <pre><code class="language-c">double y(double x)
 {
@@ -1192,6 +1390,39 @@ printf(&quot;%d\n&quot;, *(int *)vp);   /* 使用时必须先转回原类型   *
 <blockquote>
 <p><strong>通用指针（The generic pointer）</strong>：<code>void *</code> 是唯一的例外——任何指针类型都可以赋给它、也可以从它赋回来（无需转换）。但正因为它是"通用"的，它没有对象类型，<strong>不能直接解引用</strong>（cannot be dereferenced as it stands），使用前必须转换回具体类型。</p>
 </blockquote>
+<p><code>void *</code> 的三条规矩：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>是否允许</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vp = &amp;x;</code>（任意 <code>T *</code> → <code>void *</code>）</td>
+<td>✅ 无需转换</td>
+<td>只搬地址，不解释数据</td>
+</tr>
+<tr>
+<td><code>ip = vp;</code>（<code>void *</code> → <code>T *</code>）</td>
+<td>✅ C 中无需转换</td>
+<td>取回时必须知道原本的类型</td>
+</tr>
+<tr>
+<td><code>*vp</code></td>
+<td>❌</td>
+<td>不知道读几个字节、按什么布局解释</td>
+</tr>
+<tr>
+<td><code>vp + 1</code></td>
+<td>❌</td>
+<td>没有 <code>sizeof(目标类型)</code>，算不出步长</td>
+</tr>
+</tbody>
+</table>
+<p>所以正确用法永远是<strong>先转回具体类型再用</strong>：<code>printf("%d\n", *(int *)vp);</code>。而 <code>char *p = &amp;x;</code> 这种跨越类型的赋值不行——编译器报 <strong>incompatible pointer types</strong>；硬要写就得显式转换 <code>(char *)&amp;x</code>，但此时 <code>p</code> 会按 <code>char</code> 的读法去看那块内存，<strong>类型不匹配的老问题照样存在</strong>。</p>
 <hr />
 <h2 id="21-指针与结构体-pointers-and-structures-29">21. 指针与结构体 Pointers and Structures</h2>
 <pre><code class="language-c">struct invent
@@ -1236,6 +1467,40 @@ SHYAM          18      75.50
 <blockquote>
 <p><strong>一次 ++ 跨一条记录（One ++ per record）</strong>：同一个指针兼任循环控制——<code>ptr</code> 从 <code>product</code> 出发，通过箭头打印一整条记录，<code>ptr++</code> 一步跳到下一条记录（越过 name、number、price 三个成员）。</p>
 </blockquote>
+<p>一步到底跨多少字节？<strong><code>sizeof(struct invent)</code></strong>。按常见实现（4 字节 <code>int</code>/<code>float</code>）算：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>字节</th>
+<th>累计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char name[15]</code></td>
+<td>15</td>
+<td>15</td>
+</tr>
+<tr>
+<td>对齐填充（padding，为让 <code>int</code> 落在 4 的倍数上）</td>
+<td>1</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>int number</code></td>
+<td>4</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>float price</code></td>
+<td>4</td>
+<td>24</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <code>ptr + 1</code> 跳过 <strong>24 字节</strong>，正好是下一条记录的起点——这就是为什么 <code>ptr++</code> 能"一次跨一条记录"。<strong>不要背这个数</strong>：成员类型、编译器、ABI 一变，<code>sizeof</code> 就变，永远用 <code>sizeof(struct invent)</code> 问机器。</p>
+<p>循环条件 <code>ptr &lt; product + 2</code> 里的 <code>product + 2</code> 是<strong>尾后地址（one past the end）</strong>：可以形成、可以比较，但<strong>绝不解引用</strong>——和数组遍历里 <code>p &lt; &amp;x[5]</code> 的那条安全边界是同一个道理。</p>
 <p><strong>箭头周围的优先级（Precedence Around the Arrow）</strong>：<code>-&gt;</code> 和 <code>.</code> 拥有<strong>所有运算符中最高的优先级</strong>：</p>
 <table>
 <thead>
