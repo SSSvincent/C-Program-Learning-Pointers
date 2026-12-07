@@ -1349,17 +1349,63 @@ Xian
 </tbody>
 </table>
 <p>名字越短、行数越多，指针数组省得越多——而且 <code>char table[3][25]</code> 还有个硬限制：<strong>任何名字超过 24 个字符就会被截断</strong>。长短不一的行称为<strong>参差数组（ragged arrays）</strong>，指针处理它们最拿手。</p>
-<p><strong>几个类型要认清：</strong></p>
+<blockquote>
+<p>⭐ <strong>重点：几个类型要认清</strong></p>
 <ul>
-<li><code>name</code> 是"<strong>3 个字符指针组成的数组</strong>"，作表达式时退化为 <code>char **</code>（指向第一个指针）；</li>
-<li><code>name[i]</code> 的类型是 <code>char *</code>——<strong>已经是字符串的地址</strong>，所以 <code>printf("%s", name[i])</code> 不用再加星号；</li>
-<li><code>*name[0]</code> 才是第一个字符 <code>'B'</code>（<code>[]</code> 优先级高于 <code>*</code>，等价于 <code>*(name[0])</code>）。</li>
+<li><code>name</code> 是"<strong>3 个字符指针组成的数组</strong>"；作表达式时退化为 <strong><code>char **</code></strong>（指向第一个指针）——数组名退化丢掉的是"数组"这一层，不是"指针"这一层；</li>
+<li><code>name[i]</code> 的类型是 <strong><code>char *</code></strong>——<strong>它已经是字符串的地址</strong>，所以 <code>printf("%s", name[i])</code> 不用再加星号；再加一颗星 <code>*name[i]</code> 拿到的就是<strong>单个字符</strong>了；</li>
+<li><code>*name[0]</code> 才是第一个字符 <strong><code>'B'</code></strong>：因为 <code>[]</code> 优先级高于 <code>*</code>，它等价于 <code>*(name[0])</code>。</li>
 </ul>
-<p><strong>⚠️ 注意括号 <code>*p[3]</code> vs <code>(*p)[3]</code>：</strong></p>
-<ul>
-<li><code>*p[3]</code>：<strong>3 个指针的数组</strong>（array of 3 pointers）——因为 <code>[]</code> 优先级高于 <code>*</code>；</li>
-<li><code>(*p)[3]</code>：<strong>1 个指向"含 3 个元素的数组"的指针</strong>（pointer to an array）。</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>类型</th>
+<th>是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>char *[3]</code>（表达式里退化为 <code>char **</code>）</td>
+<td>整个数组本身 / 首指针的地址</td>
+</tr>
+<tr>
+<td><code>name[i]</code></td>
+<td><code>char *</code></td>
+<td>第 <code>i</code> 个字符串的<strong>地址</strong></td>
+</tr>
+<tr>
+<td><code>*name[i]</code></td>
+<td><code>char</code></td>
+<td>第 <code>i</code> 个字符串的<strong>第 0 个字符</strong></td>
+</tr>
+</tbody>
+</table>
+<p>⭐ <strong>重点：括号决定一切——<code>*p[3]</code> vs <code>(*p)[3]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结合顺序</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*p[3]</code></td>
+<td>先 <code>[]</code> 后 <code>*</code>（<code>[]</code> 优先级高于 <code>*</code>），即 <code>*(p[3])</code></td>
+<td><strong>3 个指针的数组</strong>（array of 3 pointers）</td>
+</tr>
+<tr>
+<td><code>(*p)[3]</code></td>
+<td>括号强制先 <code>*</code> 后 <code>[]</code></td>
+<td><strong>1 个指针，指向"含 3 个元素的数组"</strong>（pointer to an array）</td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong>括号粘住谁，谁就先结合</strong>——<code>*p[3]</code> 是"<strong>一堆指针</strong>"，<code>(*p)[3]</code> 是"<strong>一个指针，指着一条数组</strong>"。</p>
+</blockquote>
 <hr />
 <h2 id="17-输出参数函数返回多个值-output-parameters-28">17. 输出参数：函数返回多个值 Output Parameters</h2>
 <p><code>return</code> 只能带回一个值。想带回更多？让参数把结果"带出去"。</p>
