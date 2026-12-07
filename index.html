@@ -207,14 +207,14 @@ footer{padding:26px 40px; color:var(--text-dim); font-size:12.5px; border-top:1p
 <div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#14-指针与二维数组-two-dimensional-arrays-22">14. 指针与二维数组 Two-Dimensional Arrays</a></div>
 <div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#15-指针与字符串-pointers-and-strings-26">15. 指针与字符串 Pointers and Strings</a></div>
 <div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#16-指针数组-array-of-pointers-27">16. 指针数组 Array of Pointers</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#17-输出参数函数返回多个值-output-parameters-28">17. 输出参数：函数返回多个值 Output Parameters</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#18-返回指针的函数-functions-returning-pointers-31">18. 返回指针的函数 Functions Returning Pointers</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#19-函数指针-pointers-to-functions-32">19. 函数指针 Pointers to Functions</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#20-void-指针与类型兼容性-void-pointers-33">20. void 指针与类型兼容性 void Pointers</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#21-指针与结构体-pointers-and-structures-34">21. 指针与结构体 Pointers and Structures</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#22-常见错误与避坑-troubles-with-pointers-35">22. 常见错误与避坑 Troubles with Pointers</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#23-总结-recap-36">23. 总结 Recap</a></div>
-<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#附录一页速查-quick-reference-37">附录：一页速查 Quick Reference</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#17-输出参数函数返回多个值-output-parameters-31">17. 输出参数：函数返回多个值 Output Parameters</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#18-返回指针的函数-functions-returning-pointers-34">18. 返回指针的函数 Functions Returning Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#19-函数指针-pointers-to-functions-35">19. 函数指针 Pointers to Functions</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#20-void-指针与类型兼容性-void-pointers-36">20. void 指针与类型兼容性 void Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#21-指针与结构体-pointers-and-structures-37">21. 指针与结构体 Pointers and Structures</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#22-常见错误与避坑-troubles-with-pointers-38">22. 常见错误与避坑 Troubles with Pointers</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#23-总结-recap-39">23. 总结 Recap</a></div>
+<div class="toc-item"><span class="star" role="button" tabindex="0" title="标星 / Star this section">☆</span><a class="toc-link" href="#附录一页速查-quick-reference-40">附录：一页速查 Quick Reference</a></div>
 </nav>
 <main>
 <h1 id="c-指针详解-pointers-in-c-1">C 指针详解 · Pointers in C</h1>
@@ -241,13 +241,13 @@ footer{padding:26px 40px; color:var(--text-dim); font-size:12.5px; border-top:1p
 <li><a class="body-toc-link" href="#14-指针与二维数组-two-dimensional-arrays-22">指针与二维数组 Two-Dimensional Arrays</a></li>
 <li><a class="body-toc-link" href="#15-指针与字符串-pointers-and-strings-26">指针与字符串 Pointers and Strings</a></li>
 <li><a class="body-toc-link" href="#16-指针数组-array-of-pointers-27">指针数组 Array of Pointers</a></li>
-<li><a class="body-toc-link" href="#17-输出参数函数返回多个值-output-parameters-28">输出参数：函数返回多个值 Output Parameters</a></li>
-<li><a class="body-toc-link" href="#18-返回指针的函数-functions-returning-pointers-31">返回指针的函数 Functions Returning Pointers</a></li>
-<li><a class="body-toc-link" href="#19-函数指针-pointers-to-functions-32">函数指针 Pointers to Functions</a></li>
-<li><a class="body-toc-link" href="#20-void-指针与类型兼容性-void-pointers-33">void 指针与类型兼容性 void Pointers</a></li>
-<li><a class="body-toc-link" href="#21-指针与结构体-pointers-and-structures-34">指针与结构体 Pointers and Structures</a></li>
-<li><a class="body-toc-link" href="#22-常见错误与避坑-troubles-with-pointers-35">常见错误与避坑 Troubles with Pointers</a></li>
-<li><a class="body-toc-link" href="#23-总结-recap-36">总结 Recap</a></li>
+<li><a class="body-toc-link" href="#17-输出参数函数返回多个值-output-parameters-31">输出参数：函数返回多个值 Output Parameters</a></li>
+<li><a class="body-toc-link" href="#18-返回指针的函数-functions-returning-pointers-34">返回指针的函数 Functions Returning Pointers</a></li>
+<li><a class="body-toc-link" href="#19-函数指针-pointers-to-functions-35">函数指针 Pointers to Functions</a></li>
+<li><a class="body-toc-link" href="#20-void-指针与类型兼容性-void-pointers-36">void 指针与类型兼容性 void Pointers</a></li>
+<li><a class="body-toc-link" href="#21-指针与结构体-pointers-and-structures-37">指针与结构体 Pointers and Structures</a></li>
+<li><a class="body-toc-link" href="#22-常见错误与避坑-troubles-with-pointers-38">常见错误与避坑 Troubles with Pointers</a></li>
+<li><a class="body-toc-link" href="#23-总结-recap-39">总结 Recap</a></li>
 </ol>
 <hr />
 <h2 id="1-为什么需要指针-why-pointers-3">1. 为什么需要指针 Why Pointers</h2>
@@ -1406,10 +1406,130 @@ Xian
 </table>
 <p>一句话：<strong>括号粘住谁，谁就先结合</strong>——<code>*p[3]</code> 是"<strong>一堆指针</strong>"，<code>(*p)[3]</code> 是"<strong>一个指针，指着一条数组</strong>"。</p>
 </blockquote>
+<p>上面只用了 <code>%s</code> 一种打法。下面换个数组名 <code>place</code>（结构和 <code>name</code> 完全一样），把<strong>内容、首字符、地址</strong>一次全打出来，指针数组的三个层次就彻底摊开了。</p>
+<h3 id="161-完整程序内容字符地址一起打出来-28">16.1 完整程序：内容、字符、地址一起打出来</h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *place[3] = {&quot;Beijing&quot;, &quot;Shanghai&quot;, &quot;Xian&quot;};
+    int i;
+
+    for (i = 0; i &lt; 3; i++)
+    {
+        printf(&quot;place[%d] 内容      : %s\n&quot;, i, place[i]);                        /* ① 内容 */
+        printf(&quot;place[%d] 首字符    : %c (ASCII %d)\n&quot;, i, *place[i], *place[i]);  /* ② 首字符 */
+        printf(&quot;place[%d] 字符串地址: %p\n&quot;, i, (void *)place[i]);                 /* ③ 字符本体的地址 */
+    }
+
+    printf(&quot;数组 place 的首地址 : %p\n&quot;, (void *)&amp;place);                          /* ④ 数组自己的地址 */
+    printf(&quot;place + 1 = %p,  &amp;place + 1 = %p\n&quot;,
+           (void *)(place + 1), (void *)(&amp;place + 1));                            /* ⑤ 走一步差多少 */
+
+    return 0;
+}
+</code></pre>
+<p>某次运行的输出（<strong>地址每次运行都不同，格式也随平台而异</strong>）：</p>
+<pre><code>place[0] 内容      : Beijing
+place[0] 首字符    : B (ASCII 66)
+place[0] 字符串地址: 00007FF7E9B24000
+place[1] 内容      : Shanghai
+place[1] 首字符    : S (ASCII 83)
+place[1] 字符串地址: 00007FF7E9B24008
+place[2] 内容      : Xian
+place[2] 首字符    : X (ASCII 88)
+place[2] 字符串地址: 00007FF7E9B24011
+数组 place 的首地址 : 000000AA585FFA00
+place + 1 = 000000AA585FFA08,  &amp;place + 1 = 000000AA585FFA18
+</code></pre>
+<p><strong>四条 <code>printf</code> 各打的是什么：</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>类型</th>
+<th>打出什么 · 为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>place[i]</code></td>
+<td><code>char *</code></td>
+<td><code>Beijing</code> —— <code>%s</code> 从这个地址逐字节读到 <code>\0</code> 为止</td>
+</tr>
+<tr>
+<td><code>*place[i]</code></td>
+<td><code>char</code></td>
+<td><code>B</code>（<code>%c</code>）或 <strong>66</strong>（<code>%d</code>）—— 只拿到<strong>首字符</strong>，字符本质是整数</td>
+</tr>
+<tr>
+<td><code>(void *)place[i]</code></td>
+<td><code>void *</code></td>
+<td>一个地址（<code>…4000</code>）—— 字符串<strong>本体</strong>在只读段</td>
+</tr>
+<tr>
+<td><code>(void *)&amp;place</code></td>
+<td><code>char (*)[3]</code></td>
+<td>另一个地址（<code>…FA00</code>）—— <strong>数组自己</strong>在栈上</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注意输出里三个字符串地址 <code>4000 → 4008 → 4011</code>：正好差 <strong>8</strong> 和 <strong>9</strong> 个字节——<code>"Beijing"</code> 占 7+1，<code>"Shanghai"</code> 占 8+1。<strong>字符串字面量在只读段里是紧挨着排的</strong>（编译器决定，通常如此，不保证）。</p>
+</blockquote>
+<h3 id="162-内存布局指针在栈上字符在别处-29">16.2 内存布局：指针在栈上，字符在别处</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>存放什么</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>place[0]</code></td>
+<td><code>"Beijing"</code> 首字符的地址</td>
+<td><code>char *</code></td>
+<td>8 字节的"门牌号"</td>
+</tr>
+<tr>
+<td><code>place[1]</code></td>
+<td><code>"Shanghai"</code> 首字符的地址</td>
+<td><code>char *</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>place[2]</code></td>
+<td><code>"Xian"</code> 首字符的地址</td>
+<td><code>char *</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>三个字符串<strong>本体</strong></td>
+<td><code>B, e, i, j, i, n, g, \0</code> 等</td>
+<td><code>char[]</code></td>
+<td>在<strong>只读数据段</strong>（<code>.rodata</code>），不在数组里</td>
+</tr>
+</tbody>
+</table>
+<p><code>sizeof(place)</code> = <strong>24</strong>（3 × 8，整个数组），<code>sizeof(place[0])</code> = <strong>8</strong>（一个指针）。<strong>数组本身在栈上只占 24 字节，一个字符都没往数组里存</strong>——这正是它比 <code>char table[3][25]</code> 省空间的原因（账在上面已经算过）。</p>
+<h3 id="163-三个容易踩的点-30">16.3 三个容易踩的点</h3>
+<ul>
+<li><strong>想打字符串的地址，别加星号</strong>：<code>place[i]</code> 本身就是地址；写成 <code>*place[i]</code> 打出来的是首字符（或它的 ASCII 码），既不是字符串也不是地址；</li>
+<li><strong>打地址用 <code>%p</code> + <code>(void *)</code></strong>：这是标准写法；<code>%llu</code> + <code>(unsigned long long)</code> 虽然也能跑，但不可移植（<code>long long</code> 未必装得下一个指针）；</li>
+<li><strong><code>&amp;place</code> 和 <code>place</code> 数值一样，但它们是两个类型</strong>——见下。</li>
+</ul>
+<blockquote>
+<p>⭐ <strong>重点：<code>place</code> 与 <code>&amp;place</code> 打印出来一样，走一步却差很远</strong></p>
+<p>数值上都是数组首地址，<strong>类型不同</strong>：<code>place</code> 在表达式里退化为 <strong><code>char **</code></strong>（指向 <code>place[0]</code>），而 <code>&amp;place</code> 是 <strong><code>char (*)[3]</code></strong>（指向整个数组）。</p>
+<p>所以输出里 <code>place + 1</code> 是 <code>…FA08</code>（<strong>+8</strong>，走一个指针），<code>&amp;place + 1</code> 是 <code>…FA18</code>（<strong>+24</strong>，走整个数组）。这和第 12 章「数组名 <code>a</code> vs <code>&amp;a</code>」是同一条规则：<strong><code>+1</code> 跳多远，由指针的类型决定</strong>，不由数值决定。</p>
+</blockquote>
 <hr />
-<h2 id="17-输出参数函数返回多个值-output-parameters-28">17. 输出参数：函数返回多个值 Output Parameters</h2>
+<h2 id="17-输出参数函数返回多个值-output-parameters-31">17. 输出参数：函数返回多个值 Output Parameters</h2>
 <p><code>return</code> 只能带回一个值。想带回更多？让参数把结果"带出去"。</p>
-<h3 id="171-先分清两种变量局部变量-vs-全局变量-29">17.1 先分清两种变量：局部变量 vs 全局变量</h3>
+<h3 id="171-先分清两种变量局部变量-vs-全局变量-32">17.1 先分清两种变量：局部变量 vs 全局变量</h3>
 <table>
 <thead>
 <tr>
@@ -1437,7 +1557,7 @@ Xian
 </tbody>
 </table>
 <p>知道了这个区别，输出参数的逻辑就一句话：<strong>形参也是局部变量，函数一返回就消失，所以改形参带不出结果；指针写的是调用者的变量，它比被调函数活得久。</strong> 全局变量虽然也能"带出结果"，但谁都能改、不可重入，不如传地址精确。</p>
-<h3 id="172-输出参数让函数把结果写回调用者-30">17.2 输出参数：让函数把结果写回调用者</h3>
+<h3 id="172-输出参数让函数把结果写回调用者-33">17.2 输出参数：让函数把结果写回调用者</h3>
 <pre><code class="language-c">void sum_diff(int a, int b, int *sum, int *diff);
 
 int main(void)
@@ -1595,7 +1715,7 @@ void copy(char *s1, char *s2)
 <li><strong>数组作参数传的就是地址</strong>：<code>copy(name1, name2)</code> 等于 <code>copy(&amp;name1[0], &amp;name2[0])</code>——所以被调函数改的正是 <code>main</code> 里那两个数组本身，这才叫"拷贝成功"。</li>
 </ul>
 <hr />
-<h2 id="18-返回指针的函数-functions-returning-pointers-31">18. 返回指针的函数 Functions Returning Pointers</h2>
+<h2 id="18-返回指针的函数-functions-returning-pointers-34">18. 返回指针的函数 Functions Returning Pointers</h2>
 <pre><code class="language-c">int *larger(int *x, int *y);
 
 int main(void)
@@ -1627,7 +1747,7 @@ int *larger(int *x, int *y)
 </code></pre>
 <p>函数返回后，<code>local</code> 占的那块栈空间已经被回收，可地址仍然被带了出来——它指向一块"<strong>已经不属于你</strong>"的内存，随后任何一个新函数调用都可能把它覆盖。编译器对此<strong>最多只给 warning</strong>，程序照跑、结果随机。安全的做法只有三种：返回<strong>调用者</strong>变量的地址（如 <code>larger</code>）、返回静态变量（<code>static</code>，生命周期贯穿整个程序）、或返回堆上申请的内存（后续章节的动态内存）。</p>
 <hr />
-<h2 id="19-函数指针-pointers-to-functions-32">19. 函数指针 Pointers to Functions</h2>
+<h2 id="19-函数指针-pointers-to-functions-35">19. 函数指针 Pointers to Functions</h2>
 <p>函数和变量一样，有类型、有地址。</p>
 <pre><code class="language-c">/* type (*fptr)();   声明一个指向函数的指针                  */
 /* type *gptr();     声明一个【返回指针的函数】——完全不同！  */
@@ -1678,7 +1798,7 @@ int main(void)
 <p><strong>一张表，多个函数（One table, many functions）</strong>：<code>table</code> 的第一个参数是函数指针——换一个函数传进去，同一张表打印出不同的列。</p>
 </blockquote>
 <hr />
-<h2 id="20-void-指针与类型兼容性-void-pointers-33">20. void 指针与类型兼容性 void Pointers</h2>
+<h2 id="20-void-指针与类型兼容性-void-pointers-36">20. void 指针与类型兼容性 void Pointers</h2>
 <p><strong>不兼容（Incompatibility）</strong>：每个指针都存地址，但指针<strong>还携带类型</strong>。不同指针类型之间直接赋值是不允许的；显式强制转换（explicit cast）可以使其合法。</p>
 <pre><code class="language-c">int x = 10;
 void *vp;
@@ -1723,7 +1843,7 @@ printf(&quot;%d\n&quot;, *(int *)vp);   /* 使用时必须先转回原类型   *
 </table>
 <p>所以正确用法永远是<strong>先转回具体类型再用</strong>：<code>printf("%d\n", *(int *)vp);</code>。而 <code>char *p = &amp;x;</code> 这种跨越类型的赋值不行——编译器报 <strong>incompatible pointer types</strong>；硬要写就得显式转换 <code>(char *)&amp;x</code>，但此时 <code>p</code> 会按 <code>char</code> 的读法去看那块内存，<strong>类型不匹配的老问题照样存在</strong>。</p>
 <hr />
-<h2 id="21-指针与结构体-pointers-and-structures-34">21. 指针与结构体 Pointers and Structures</h2>
+<h2 id="21-指针与结构体-pointers-and-structures-37">21. 指针与结构体 Pointers and Structures</h2>
 <pre><code class="language-c">struct invent
 {
     char  name[15];
@@ -1872,7 +1992,7 @@ void print_invent(struct invent *item)
 <p><strong>从拷贝到地址（From copy to address）</strong>：整条记录按值拷贝既费时间又费内存；传地址只花一个指针。形参声明为<strong>同一 struct 类型的指针</strong>，函数体里通过箭头访问每个成员——<strong>只有函数头变了</strong>，其余不变。</p>
 </blockquote>
 <hr />
-<h2 id="22-常见错误与避坑-troubles-with-pointers-35">22. 常见错误与避坑 Troubles with Pointers</h2>
+<h2 id="22-常见错误与避坑-troubles-with-pointers-38">22. 常见错误与避坑 Troubles with Pointers</h2>
 <p><strong>四大经典错误（The four classics）：</strong></p>
 <pre><code class="language-c">/* *p = m;            Error : p 从未获得过地址（未初始化就解引用） */
 /* p = m;             Error : 把值存进了指针变量                   */
@@ -1887,7 +2007,7 @@ void print_invent(struct invent *item)
 <li><strong>有意识地使用两个运算符</strong>（Apply <code>&amp;</code> and <code>*</code> deliberately）——尊重优先级，噩梦就只是一个工具（the nightmare stays a tool）。</li>
 </ol>
 <hr />
-<h2 id="23-总结-recap-36">23. 总结 Recap</h2>
+<h2 id="23-总结-recap-39">23. 总结 Recap</h2>
 <table>
 <thead>
 <tr>
@@ -1918,7 +2038,7 @@ void print_invent(struct invent *item)
 <p><strong>Handle with care（小心使用）</strong>：先初始化、匹配类型、尊重优先级——指针这门"噩梦"，就永远只是你最锋利的工具。</p>
 </blockquote>
 <hr />
-<h2 id="附录一页速查-quick-reference-37">附录：一页速查 Quick Reference</h2>
+<h2 id="附录一页速查-quick-reference-40">附录：一页速查 Quick Reference</h2>
 <pre><code class="language-c">/* 声明与初始化 */
 int  *p  = &amp;x;        /* p 指向 int          */
 int **pp = &amp;p;        /* 指针的指针          */
