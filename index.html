@@ -1500,15 +1500,100 @@ void exchange(int *p, int *q)
 </code></pre>
 <p>顺带一提——<strong><code>scanf("%d %d", &amp;x, &amp;y)</code> 用的正是这套机制</strong>。</p>
 <p><strong>用指针拷贝字符串 copy()：</strong></p>
-<pre><code class="language-c">void copy(char *s1, char *s2)
+<pre><code class="language-c">void copy(char *s1, char *s2);
+
+int main(void)
 {
-    while ((*s1++ = *s2++) != '\0')
+    char name1[10] = &quot;Anderson&quot;;
+    char name2[10] = &quot;Lucy&quot;;
+
+    copy(name1, name2);                 /* 传的是两个数组的首地址 */
+    printf(&quot;name1 = %s\n&quot;, name1);
+
+    return 0;
+}
+
+void copy(char *s1, char *s2)
+{
+    while ((*s1++ = *s2++) != '\0')     /* 拷一个、走一步，直到把 '\0' 也拷过去 */
         ;
 }
 </code></pre>
+<p>输出：</p>
+<pre><code>name1 = Lucy
+</code></pre>
+<p><strong><code>while</code> 那行拆开看</strong>——它等价于：</p>
+<pre><code class="language-c">while (1)
+{
+    *s1 = *s2;            /* ① 把 s2 指的字符写到 s1 指的位置 */
+    if (*s1 == '\0')      /* ② 刚写进去的是不是结束符？ */
+        break;            /*    是 → 复制完毕，收工 */
+    s1++;                 /* ③ 不是 → 两个指针各走一步 */
+    s2++;
+}
+</code></pre>
+<p>两个语法点撑起了这一行：<strong>赋值表达式的值就是被赋的值</strong>，所以 <code>(x = y) != '\0'</code> 完全合法；<strong>后缀 <code>++</code> 先用后移</strong>（read, copy, then step）——先拿当前指针赋值，再各自前进一格。</p>
+<p><strong>五轮走完的过程</strong>（<code>name1</code> 初始 <code>A, n, d, e, r, s, o, n, \0</code>，<code>name2</code> 是 <code>L, u, c, y, \0</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>拷入字符</th>
+<th>写入位置</th>
+<th>拷完后 <code>name1</code> 的内容</th>
+<th>判断 <code>!= '\0'</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>'L'</code></td>
+<td><code>name1[0]</code></td>
+<td><code>L, n, d, e, r, s, o, n, \0</code></td>
+<td>真，继续</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>'u'</code></td>
+<td><code>name1[1]</code></td>
+<td><code>L, u, d, e, r, s, o, n, \0</code></td>
+<td>真，继续</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>'c'</code></td>
+<td><code>name1[2]</code></td>
+<td><code>L, u, c, e, r, s, o, n, \0</code></td>
+<td>真，继续</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>'y'</code></td>
+<td><code>name1[3]</code></td>
+<td><code>L, u, c, y, r, s, o, n, \0</code></td>
+<td>真，继续</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>'\0'</code></td>
+<td><code>name1[4]</code></td>
+<td><code>L, u, c, y, \0, s, o, n, \0</code></td>
+<td><strong>假，循环结束</strong></td>
+</tr>
+</tbody>
+</table>
 <blockquote>
-<p><strong>读、拷、再走（Read, copy, then step）</strong>：<code>*s2++</code> 是 <code>s2</code> 在移动<strong>之前</strong>所指的字符（后缀规则）；每赋值一次 <code>s1</code> 同样后移一步。每个被拷贝的字符都与 <code>\0</code> 比较，所以终止符一被拷过去循环立刻停止。<strong>数组作参数传的就是地址</strong>——传数组等于传首元素地址。</p>
+<p>⭐ <strong>重点：为什么输出是 <code>Lucy</code> 而不是 <code>Lucyson</code>？</strong></p>
+<p>拷完之后 <code>name1</code> 的<strong>真实内存</strong>是：<code>L, u, c, y, \0, s, o, n, \0</code>——下标 5–7 的 <code>s o n</code> 是<strong>没被覆盖的旧数据</strong>（<code>Anderson</code> 的尾巴），它还在。</p>
+<p>但 <code>printf("%s", name1)</code> <strong>不是"打印数组的 10 个字节"</strong>，而是"从首地址开始逐字节输出，<strong>遇到 <code>\0</code> 立刻停</strong>"。第 5 个字节（下标 4）正是 copy 拷过来的那个 <code>'\0'</code>，所以 <code>printf</code> 打印完 <code>L u c y</code> 就收工，后面那截残渣它<strong>根本走不到</strong>。</p>
+<p>反过来说，如果 copy 没把 <code>'\0'</code> 拷过去（只拷到 <code>strlen(name2)</code> 为止），输出就会变成 <code>Lucyson</code>——<strong>这就是"忘了拷终止符"的典型症状：串尾挂着旧数据的残渣</strong>。终止符不是"顺便拷的"，它是整个拷贝的<strong>结束条件</strong>，也是字符串的<strong>收尾标志</strong>。</p>
 </blockquote>
+<p><strong>三个容易踩的点：</strong></p>
+<ul>
+<li><strong>目标空间必须够大</strong>：<code>name1</code> 至少要装下 <code>strlen(name2) + 1</code> 个字节（<code>Lucy</code> 要 5 个），否则越界写（buffer overflow）。本例 <code>name1[10]</code> 有富余；</li>
+<li><strong>指针在函数里走到末尾，不影响调用者</strong>：<code>s1</code>、<code>s2</code> 是<strong>局部变量</strong>（形参副本，见 17.1），<code>copy</code> 返回时它们已指向各自字符串的 <code>'\0'</code>，然后随函数一起消失；<code>main</code> 里的 <code>name1</code> 数组名依旧是首地址；</li>
+<li><strong>数组作参数传的就是地址</strong>：<code>copy(name1, name2)</code> 等于 <code>copy(&amp;name1[0], &amp;name2[0])</code>——所以被调函数改的正是 <code>main</code> 里那两个数组本身，这才叫"拷贝成功"。</li>
+</ul>
 <hr />
 <h2 id="18-返回指针的函数-functions-returning-pointers-31">18. 返回指针的函数 Functions Returning Pointers</h2>
 <pre><code class="language-c">int *larger(int *x, int *y);
