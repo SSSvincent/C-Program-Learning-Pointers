@@ -1650,10 +1650,36 @@ struct invent *ptr;
 ptr = product;    /* product 是结构体数组 */
 </code></pre>
 <ul>
-<li><strong>指向首条记录（Point at the first record）</strong>：和数组名一样，结构体数组名代表其第 0 个元素的地址，<code>ptr = product</code> 让 ptr 指向 <code>product[0]</code>；</li>
-<li><strong>箭头运算符（the arrow operator）<code>-&gt;</code></strong>：由减号 <code>-</code> 和大于号 <code>&gt;</code> 组成，用于访问成员：<code>ptr-&gt;name</code>、<code>ptr-&gt;number</code>、<code>ptr-&gt;price</code>；</li>
-<li><strong>长写法（The long form）</strong>：<code>ptr-&gt;number</code> 就是 <code>(*ptr).number</code> 的另一种写法——括号不可省，因为 <code>.</code> 的优先级高于 <code>*</code>。</li>
+<li><strong>指向首条记录（Point at the first record）</strong>：和数组名一样，结构体数组名代表其第 0 个元素的地址，<code>ptr = product</code> 让 ptr 指向 <code>product[0]</code>。</li>
 </ul>
+<blockquote>
+<p>⭐ <strong>重点：<code>.</code> 跟在结构体后面，<code>-&gt;</code> 跟在结构体指针后面</strong></p>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>左边是什么</th>
+<th>例子</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code>（点号）</td>
+<td><strong>结构体本身</strong>（变量、数组元素）</td>
+<td><code>product[0].price</code>、<code>item.price</code></td>
+<td>直接取这个结构体的成员</td>
+</tr>
+<tr>
+<td><code>-&gt;</code>（箭头）</td>
+<td><strong>指向结构体的指针</strong></td>
+<td><code>ptr-&gt;price</code></td>
+<td>顺着指针去取它所指结构体的成员</td>
+</tr>
+</tbody>
+</table>
+<p><code>ptr-&gt;price</code> 就是 <code>(*ptr).price</code> 的简写——<strong>一个 <code>-&gt;</code> 干了 "先解引用、再取成员" 两件事</strong>。写成 <code>(*ptr).price</code> 时括号不能省：<code>.</code> 的优先级高于 <code>*</code>，<code>*ptr.price</code> 会被读成 <code>*(ptr.price)</code>（<code>.price</code> 根本不是指针，直接编译错）。</p>
+</blockquote>
 <p><strong>遍历结构体数组（Walking an Array of Structures）：</strong></p>
 <pre><code class="language-c">struct invent product[2];
 struct invent *ptr;
