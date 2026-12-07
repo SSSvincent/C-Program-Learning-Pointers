@@ -34,4 +34,4 @@
 
 ---
 
-Webpage Designed by [ACTV](https://space.bilibili.com/510463176) · Based on Lecture11-Pointers(1).pptx by Haiyang Liu · Textbook: E Balagurusamy, *Programming in ANSI C* (8e) Ch 12
+Webpage Designed by [ACTV](https://space.bilibili.com/510463176) · Based on Lecture11-Pointers(1).pptx by Haiyang Liu and My Own Notes · Textbook: E Balagurusamy, *Programming in ANSI C* (8e) Ch 12
