@@ -993,10 +993,10 @@ p1 &lt; p2   = 1
     int *q = arr[0];                     /* 完全等价，arr[0] 退化为 int * */
 
     printf(&quot;%d\n&quot;, *p);
-    printf(&quot;%d\n&quot;, *q + 1);
+    printf(&quot;%d\n&quot;, *(q + 1));
 
     int m = 2, n = 3;                    /* 想取第 2 行第 3 列 */
-    printf(&quot;%d\n&quot;, *p + m * 4 + n);
+    printf(&quot;%d\n&quot;, *(p + m * 4 + n));
 
     return 0;
 }
@@ -1070,22 +1070,49 @@ p1 &lt; p2   = 1
 <td><code>*p</code></td>
 <td><code>int</code></td>
 <td><strong>1</strong></td>
-<td>扁平视角下的第一个元素</td>
+<td>扁平视角下的第 0 行第 0 列</td>
 </tr>
 <tr>
-<td><code>*p + 11</code></td>
+<td><code>*(q + 1)</code></td>
+<td><code>int</code></td>
+<td><strong>2</strong></td>
+<td>指针前进 1 个元素 → 第 0 行第 1 列；等于 <code>arr[0][1]</code></td>
+</tr>
+<tr>
+<td><code>*(p + m * 4 + n)</code></td>
 <td><code>int</code></td>
 <td><strong>12</strong></td>
-<td>值运算：1 + 11 → 恰好等于 <code>arr[2][3]</code>（见下方⚠️）</td>
+<td>指针前进 <code>2*4 + 3 = 11</code> 个元素 → 第 2 行第 3 列；等于 <code>arr[2][3]</code></td>
 </tr>
 </tbody>
 </table>
 <p>规律很整齐：<strong>每多一颗星，就多剥一层"地址"</strong>——<code>arr</code> 是"行的地址"，<code>*arr</code> 是"元素的地址"，<code>**arr</code> 才是"元素的值"。<code>arr + 1</code> 加的是<strong>一行</strong>（16 字节），<code>*(arr + 1) + 1</code> 加的是<strong>一个元素</strong>（4 字节）：<strong>加在行指针上跳行，加在元素指针上跳元素。</strong></p>
 <blockquote>
-<p>⚠️ <strong>上面 <code>*q + 1</code> 与 <code>*p + m * 4 + n</code> 这两行"对得有点像巧合"，别学。</strong></p>
-<p>C 的优先级决定了它们实际算的是 <code>(*q) + 1</code> 和 <code>(*p) + m*4 + n</code>——先<strong>解引用取值</strong>，再对<strong>值</strong>做加法，根本没动指针。它们之所以能打印出正确的 2 和 12，纯粹是因为本例数据恰好是从 1 开始的<strong>连续整数</strong> <code>arr[i][j] = 4i + j + 1</code>，于是"值 + 偏移"与"指针 + 偏移再取值"数值上撞在了一起。</p>
-<p>把数据换成不连续的 <code>int arr[2][2] = {{100, 200}, {300, 400}};</code>，立刻现形：<code>*(p + 3)</code> 得 <strong>400</strong>（正确），而 <code>*p + 3</code> 只得 <strong>103</strong>（错误）。</p>
-<p><strong>正确写法</strong>：<code>*(q + 1)</code> 取下一个元素、<code>*(p + m * 4 + n)</code> 取第 <code>m</code> 行第 <code>n</code> 列——<strong>星号必须包住整个偏移量</strong>。</p>
+<p>⭐ <strong>为什么星号必须包住整个偏移量？<code>*(p + m * 4 + n)</code> 而不是 <code>*p + m * 4 + n</code></strong></p>
+<p><code>*</code> 的优先级高于 <code>+</code>。一旦漏掉括号，算式就变成 <code>(*p) + m * 4 + n</code>——<strong>先解引用拿到值 1，再对"值"加 11</strong>，指针一步都没动；而 <code>*(p + 11)</code> 是<strong>先把指针推 11 个元素，再解引用</strong>。前者算的是"1 + 11 = 12"，后者取的是 <code>arr[2][3]</code> 里的 12。</p>
+<p>本例两者数值<strong>恰好相等，纯属巧合</strong>：数据是从 1 开始的连续整数 <code>arr[i][j] = 4i + j + 1</code>，于是"值 + 偏移"与"指针 + 偏移再取值"在数值上撞在了一起。换成不连续的数据立刻现形——设 <code>int arr[2][2] = {{100, 200}, {300, 400}};</code>、<code>int *p = &amp;arr[0][0];</code>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>计算过程</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*(p + 3)</code></td>
+<td>指针推 3 个元素，取 <code>arr[1][1]</code></td>
+<td><strong>400</strong> ✅</td>
+</tr>
+<tr>
+<td><code>*p + 3</code></td>
+<td>取首元素的值 100，再 <code>+ 3</code></td>
+<td><strong>103</strong> ❌</td>
+</tr>
+</tbody>
+</table>
+<p>口诀：<strong>加号在星号里面是走路，加号在星号外面是算数。</strong></p>
 </blockquote>
 <h3 id="142-三层拆解-a-i-j每一层剥掉一颗星-24">14.2 三层拆解 <code>*(*(a + i) + j)</code>——每一层剥掉一颗星</h3>
 <table>
